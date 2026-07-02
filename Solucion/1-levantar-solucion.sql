@@ -2761,8 +2761,7 @@ BEGIN
 			-- Validamos nombre ingresado. Si es valido, limpiamos el string
 			IF @Nombre ='' OR @Nombre LIKE '%[^a-zA-Z ]%' OR LEN(@Nombre) > 80
 			BEGIN
-				PRINT('El nombre ingresado no es valido')
-				RAISERROR('.', 16,1)
+				RAISERROR('El nombre ingresado no es valido', 16,1)
 			END
 			SET @Nombre = TRIM(@Nombre)
 
@@ -2772,15 +2771,14 @@ BEGIN
 			SELECT @IdParqueRepetido = p.IdParque FROM Area_Infraestructura.Parque p WHERE p.Nombre = @Nombre;
 			IF @IdParqueRepetido IS NOT NULL
 			BEGIN
-				PRINT('Ya existe un parque con ese nombre')
+				RAISERROR('El nombre ingresado no es valido', 16,1)
 				RETURN @IdParqueRepetido;
 			END
 
 			-- Validamos provincia ingresada
 			IF @Provincia = '' OR @Provincia LIKE '%[^a-zA-Z ]%' OR LEN(@Provincia) > 80
 			BEGIN
-				PRINT('La provincia ingresada no es valida')
-				RAISERROR('.', 16,1)
+				RAISERROR('La provincia ingresada no es valida', 16,1)
 			END
 
 			-- La provincia debe existir en la bbdd
@@ -2788,15 +2786,13 @@ BEGIN
 			SELECT @IdProvincia = pr.IdProvincia FROM Area_Infraestructura.Provincia pr WHERE pr.Nombre = @Provincia;
 			IF @IdProvincia IS NULL
 			BEGIN
-				PRINT('La provincia ingresada no existe')
-				RAISERROR('.', 16,1)
+				RAISERROR('La provincia ingresada no existe', 16,1)
 			END
 
 			-- Validamos tipo de parque ingresado
 			IF @TipoParqueDesc = '' OR @TipoParqueDesc LIKE '%[^a-zA-Z ]%' OR LEN(@TipoParqueDesc) > 80
 			BEGIN
-				PRINT('El tipo de parque ingresado no es valido')
-				RAISERROR('.', 16,1)
+				RAISERROR('El tipo de parque ingresado no es valido', 16,1)
 			END
 
 			-- EL tipo de parque debe estar cargado en la bbdd
@@ -2804,22 +2800,21 @@ BEGIN
 			SELECT @IdTipoParque = t.IdTipoParque FROM Area_Infraestructura.Tipo_Parque t WHERE t.Descripcion = @TipoParqueDesc;
 			IF @IdTipoParque IS NULL
 			BEGIN
-				PRINT('El tipo de parque ingresado no existe')
-				RAISERROR('.', 16,1)
+				RAISERROR('El tipo de parque ingresado no existe', 16,1)
 			END
 
 			-- La superficie debe ser un valor decimal valido
 			IF @Superficie = 0
 			BEGIN
-				PRINT('El valor de la superficie no es una dimension valida')
-				RAISERROR('.', 16,1)
+				RAISERROR('El valor de la superficie no es una dimension valida', 16,1)
 			END
 
 	END TRY
 	BEGIN CATCH
 		IF ERROR_SEVERITY()>10
 		BEGIN	
-			RAISERROR('Algo salio mal en el registro del parque',16,1);
+            declare @errormsg varchar(255) = error_message()
+			RAISERROR('Algo salio mal en el registro del parque: %s',16,1, @errormsg);
 			RETURN;
 		END
 	END CATCH
@@ -3586,11 +3581,6 @@ BEGIN
             RAISERROR('Fecha Invalida', 16, 1)
         END
 
-        IF @Fecha_Vencimiento < CAST(GETDATE() AS DATE)
-        BEGIN
-            RAISERROR('La fecha de vencimiento no puede ser anterior a la fecha actual.', 16, 1);
-            RAISERROR('Fecha Invalida', 16, 1)
-        END
             INSERT INTO Area_Negocios.Canon(IdEstado,IdConcesion,Monto_Mensual,Fecha_Vencimiento) VALUES (@IdEstado,@IdConcesion,@Monto_Mensual,@Fecha_Vencimiento)
 
     END TRY

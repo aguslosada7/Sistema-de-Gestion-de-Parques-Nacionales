@@ -46,8 +46,8 @@ BEGIN
                     DECLARE @RandTipoConId INT = (SELECT TOP 1 IdTipoActividadConcesion FROM Area_Negocios.Tipo_Actividad_Concesion ORDER BY NEWID());
                     DECLARE @FInicio DATE = DATEADD(MONTH, -CAST((RAND() * 12) + 3 AS INT), GETDATE());
                     DECLARE @FFin DATE = DATEADD(YEAR, 5, @FInicio);
-                    
-                    EXEC Area_Negocios.SP_CrearConcesion @RandTipoConId, @RandEmpId, @RandParqueCon, @FInicio, @FFin
+                    DECLARE @ImporteRand DECIMAL = ABS(CHECKSUM(NEWID())) % 360000
+                    EXEC Area_Negocios.SP_CrearConcesion @RandTipoConId, @RandEmpId, @RandParqueCon, @FInicio, @FFin, @ImporteRand
                     
                     SET @ConNo = @ConNo + 1;
                 END
