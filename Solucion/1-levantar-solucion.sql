@@ -3657,7 +3657,7 @@ BEGIN
         SET @IdConcesionNueva = SCOPE_IDENTITY()
         SET @FechaVencimiento = DATEADD(month, 1, @Fecha_Inicio)
         DECLARE @EstadoVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
-        EXEC Area_Infraestructura.SP_CrearCanon @EstadoVigente, @IdConcesionNueva, @ImportePrimerCanon, @FechaVencimiento;
+        EXEC Area_Negocios.SP_CrearCanon @EstadoVigente, @IdConcesionNueva, @ImportePrimerCanon, @FechaVencimiento;
 
     END TRY
     BEGIN CATCH
