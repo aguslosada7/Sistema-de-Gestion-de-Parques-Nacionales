@@ -71,3 +71,6 @@ EXEC Area_Excursiones.Sp_ReporteRankingActividades @NombreParque = 'Parque Nacio
 EXEC Area_Infraestructura.Sp_ReporteOperativoParque @NombreParque = 'Parque Nacional De Los Payasos'
 
 EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De Los Payasos'
+
+EXEC Area_Comercial.Sp_ReporteEstadoConcesiones @NombreParque = 'Monumento Natural Los Héroes de Malvinas'
+

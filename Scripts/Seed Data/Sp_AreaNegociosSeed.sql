@@ -11,14 +11,15 @@ GO
 
 CREATE OR ALTER PROCEDURE Area_Negocios.Sp_AreaNegociosSeed
     @Empresas BIT = 1,
-    @Concesiones BIT = 1
+    @Concesiones BIT = 1,
+    @CanonesYPagos BIT = 1
 AS
 BEGIN
     BEGIN TRY
-        set nocount on;
+        SET NOCOUNT ON;
         BEGIN TRANSACTION;
 
-        -- Crear al menos 5 empresas concesionarias
+        -- 1. Crear al menos 5 empresas concesionarias
         IF @Empresas = 1 AND NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria)
         BEGIN
             EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Agus Inc.';
@@ -29,10 +30,9 @@ BEGIN
 
             EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Regadero';
             EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Restaurante';
-
         END
        
-        -- Crear al menos 10 Concesiones
+        -- 2. Crear al menos 10 Concesiones
         IF @Concesiones = 1
         BEGIN
             DECLARE @TotalConcesiones INT = (SELECT COUNT(*) FROM Area_Negocios.Concesion);
@@ -40,16 +40,70 @@ BEGIN
             BEGIN
                 DECLARE @ConNo INT = 1;
                 WHILE @ConNo <= 10
-                    BEGIN
+                BEGIN
                     DECLARE @RandParqueCon INT = (SELECT TOP 1 IdParque FROM Area_Infraestructura.Parque ORDER BY NEWID());
                     DECLARE @RandEmpId INT = (SELECT TOP 1 IdEmpresa FROM Area_Negocios.Empresa_Concesionaria ORDER BY NEWID());
                     DECLARE @RandTipoConId INT = (SELECT TOP 1 IdTipoActividadConcesion FROM Area_Negocios.Tipo_Actividad_Concesion ORDER BY NEWID());
-                    DECLARE @FInicio DATE = DATEADD(DAY, -CAST(RAND() * 365 AS INT), GETDATE());
+                    DECLARE @FInicio DATE = DATEADD(MONTH, -CAST((RAND() * 12) + 3 AS INT), GETDATE());
                     DECLARE @FFin DATE = DATEADD(YEAR, 5, @FInicio);
+                    
                     EXEC Area_Negocios.SP_CrearConcesion @RandTipoConId, @RandEmpId, @RandParqueCon, @FInicio, @FFin
+                    
                     SET @ConNo = @ConNo + 1;
                 END
             END
+        END
+
+        -- 3. [NUEVO BLOQUE SET-BASED] Crear Cánones y Pagos con VARIABILIDAD REAL
+        IF @CanonesYPagos = 1
+        BEGIN
+            DECLARE @IdEstadoVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
+            DECLARE @IdEstadoSaldado INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Saldado en Término');
+
+            -- Modificamos la variable tabla para atrapar también el monto generado
+            DECLARE @CanonesPagados TABLE (
+                IdCanon INT,
+                Fecha_Vencimiento DATE,
+                Monto DECIMAL(10,2)
+            );
+
+            -- ESCENARIO A: Canon pagado al día (Venció hace 2 meses y se pagó) -> APLICAMOS A TODAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            OUTPUT inserted.IdCanon, inserted.Fecha_Vencimiento, inserted.Monto_Mensual INTO @CanonesPagados (IdCanon, Fecha_Vencimiento, Monto)
+            SELECT 
+                IdConcesion, 
+                -- Magia SQL: Genera un monto aleatorio entre $20.000 y $120.000 por fila
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, -2, GETDATE()), 
+                @IdEstadoSaldado
+            FROM Area_Negocios.Concesion;
+
+            -- Insertamos los recibos exactos usando los valores que atrapamos
+            INSERT INTO Area_Negocios.Pago_Canon (IdCanon, Fecha_Pago, Monto_Abonado)
+            SELECT IdCanon, DATEADD(DAY, -3, Fecha_Vencimiento), Monto
+            FROM @CanonesPagados;
+
+            -- ESCENARIO B: Canon Atrasado / Adeudado (Venció hace 1 mes y NO se pagó)
+            -- SOLO SE LO APLICAMOS A ALGUNAS EMPRESAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            SELECT 
+                IdConcesion, 
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, -1, GETDATE()), 
+                @IdEstadoVigente
+            FROM Area_Negocios.Concesion
+            -- Este WHERE hace que solo 1 de cada 3 concesiones sufra atrasos en los pagos
+            WHERE IdConcesion % 3 = 0; 
+
+            -- ESCENARIO C: Canon Vigente (Vence el mes que viene) -> APLICAMOS A TODAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            SELECT 
+                IdConcesion, 
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, 1, GETDATE()), 
+                @IdEstadoVigente
+            FROM Area_Negocios.Concesion;
+
         END
 
         COMMIT TRANSACTION;
