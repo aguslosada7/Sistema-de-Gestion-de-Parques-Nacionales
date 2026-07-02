@@ -232,8 +232,8 @@ GRANT SELECT,UPDATE,DELETE ON OBJECT::Area_Infraestructura.Provincia TO Rol_Agen
 GRANT SELECT ON OBJECT::Area_Infraestructura.Guardaparque TO Rol_Agente_Gobierno;
 GRANT SELECT ON OBJECT::Area_Infraestructura.Historial_Trabajo_Guardaparque TO Rol_Agente_Gobierno;
 
-
-
+GRANT EXECUTE ON OBJECT::Area_Comercial.Sp_HistorialVentasParque TO Rol_Agente_Gobierno;
+GRANT EXECUTE ON OBJECT::Area_Infraestructura.Sp_Reporte_VisitasAnuales TO Rol_Agente_Gobierno;
 
 GO
 -- ////////////////////////////////////////////////////////////
@@ -292,8 +292,8 @@ GRANT SELECT,UPDATE,DELETE ON OBJECT::Area_Excursiones.Guia TO Rol_Administrador
 GRANT SELECT,UPDATE,DELETE ON OBJECT::Area_Infraestructura.Historial_Trabajo_Guardaparque TO Rol_Administrador_Parque;
 
 
-
-
+GRANT EXECUTE ON OBJECT::Area_Comercial.Sp_HistorialVentasParque TO Rol_Administrador_Parque;
+GRANT EXECUTE ON OBJECT::Area_Infraestructura.Sp_Reporte_VisitasAnuales TO Rol_Administrador_Parque;
 
 GO
 
