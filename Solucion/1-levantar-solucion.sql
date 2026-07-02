@@ -3612,7 +3612,8 @@ CREATE OR ALTER PROCEDURE Area_Negocios.SP_CrearConcesion
     @IdEmpresa INTEGER,
     @IdParque INTEGER,
     @Fecha_Inicio DATE,
-    @Fecha_Fin DATE
+    @Fecha_Fin DATE,
+    @ImportePrimerCanon DECIMAL(13,3)
 AS
 BEGIN
 	BEGIN TRY
@@ -3651,6 +3652,12 @@ BEGIN
         END
 
         INSERT INTO Area_Negocios.Concesion(IdTipoActividadConcesion,IdEmpresa,IdParque,Fecha_Inicio,Fecha_Fin) VALUES (@IdTipoActividadConcesion,@IdEmpresa,@IdParque,@Fecha_Inicio,@Fecha_Fin)
+        
+        DECLARE @IdConcesionNueva INT, @FechaVencimiento DATE
+        SET @IdConcesionNueva = SCOPE_IDENTITY()
+        SET @FechaVencimiento = DATEADD(month, 1, @Fecha_Inicio)
+        DECLARE @EstadoVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
+        EXEC Area_Infraestructura.SP_CrearCanon @EstadoVigente, @IdConcesionNueva, @ImportePrimerCanon, @FechaVencimiento;
 
     END TRY
     BEGIN CATCH
