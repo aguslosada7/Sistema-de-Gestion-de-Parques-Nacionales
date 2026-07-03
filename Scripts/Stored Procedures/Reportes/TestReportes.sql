@@ -26,3 +26,5 @@ EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De
 
 EXEC Area_Comercial.Sp_ReporteEstadoConcesiones @NombreParque = 'Monumento Natural Los Héroes de Malvinas'
 
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De Los Payasos', @Moneda = 'USD'
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De Los Payasos', @Moneda = 'ARS'
