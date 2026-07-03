@@ -13,7 +13,7 @@ GO
 -- ===========================================================================================
 --                                 Pruebas de creacion
 -- ===========================================================================================
-
+--SELECT * FROM Area_Infraestructura.Parque;
 -- 1. PARQUE
 -- 1. Prueba de creacion exitosa de un parque
 -- Preparamos las dependencias
