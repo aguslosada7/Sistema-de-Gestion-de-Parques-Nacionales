@@ -462,3 +462,24 @@ BEGIN
     )
 END
 GO
+
+--////////////////////////////////////////////////////////////7
+--              Creación de tablas del Área de Reglas de Negocio   
+--////////////////////////////////////////////////////////////
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'Area_Reglas_Negocio')
+BEGIN
+    EXEC('CREATE SCHEMA Area_Reglas_Negocio')
+END
+GO
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'Area_Reglas_Negocio' AND TABLE_NAME = 'Estado_Canon')
+BEGIN
+    CREATE TABLE Area_Reglas_Negocio.Cotizaciones(
+        IdCotizacion INT IDENTITY(1,1) PRIMARY KEY,
+        Moneda VARCHAR(10), -- Ej: 'BTC'
+        Precio DECIMAL(18, 8),
+        Fecha_Captura DATETIME DEFAULT GETDATE()
+    )
+END
+GO

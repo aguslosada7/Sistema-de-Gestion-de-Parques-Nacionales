@@ -483,7 +483,26 @@ BEGIN
     )
 END
 GO
+--////////////////////////////////////////////////////////////7
+--              Creación de tablas del Área de Reglas de Negocio   
+--////////////////////////////////////////////////////////////
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'Area_Reglas_Negocio')
+BEGIN
+    EXEC('CREATE SCHEMA Area_Reglas_Negocio')
+END
+GO
 
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'Area_Reglas_Negocio' AND TABLE_NAME = 'Estado_Canon')
+BEGIN
+    CREATE TABLE Area_Reglas_Negocio.Cotizaciones(
+        IdCotizacion INT IDENTITY(1,1) PRIMARY KEY,
+        Moneda VARCHAR(10), -- Ej: 'BTC'
+        Precio DECIMAL(18, 8),
+        Fecha_Captura DATETIME DEFAULT GETDATE()
+    )
+END
+GO
 -----------------------------------------------------------------------
 --                  CREACIÓN DE LOS SP DEL AREA COMERCIAL           --
 -----------------------------------------------------------------------
@@ -4758,7 +4777,65 @@ BEGIN
     END CATCH
 END
 GO
+--//////////////////////////////////////////////////////////////
+--                Actualizar Cotizaciones desde API externas
+--//////////////////////////////////////////////////////////////
+CREATE OR ALTER PROCEDURE Area_Reglas_Negocio.SP_ActualizarCotizacion_Binance
+    @Simbolo VARCHAR(10) -- Ejemplo: 'BTCUSDT'
+AS
+BEGIN
+    DECLARE @Object AS INT;
+    DECLARE @Response AS VARCHAR(8000);
+    DECLARE @Url VARCHAR(200) = 'https://api.binance.com/api/v3/ticker/price?symbol=' + @Simbolo;
+    --usamos binance porque es buenisima
+    EXEC sp_OACreate 'MSXML2.XMLHTTP', @Object OUT;
+    EXEC sp_OAMethod @Object, 'open', NULL, 'GET', @Url, 'false';
+    EXEC sp_OAMethod @Object, 'send';
+    EXEC sp_OAGetProperty @Object, 'responseText', @Response OUT;
 
+    -- Extraemos el precio del JSON de Binance
+    DECLARE @Precio DECIMAL(18, 8) = CAST(JSON_VALUE(@Response, '$.price') AS DECIMAL(18,8));
+    MERGE Area_Reglas_Negocio.Cotizaciones AS target
+    USING (SELECT @Simbolo AS Moneda) AS source
+    ON (target.Moneda = source.Moneda)
+    WHEN MATCHED THEN
+        UPDATE SET Precio = CAST(@Precio AS DECIMAL(18,8)), Fecha_Captura = GETDATE()
+    WHEN NOT MATCHED THEN
+        INSERT (Moneda, Precio, Fecha_Captura)
+        VALUES (@Simbolo, CAST(@Precio AS DECIMAL(18,8)), GETDATE());
+        
+    EXEC sp_OADestroy @Object;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Area_Reglas_Negocio.SP_ActualizarCotizacion_Divisa
+    @Moneda VARCHAR(3) -- Ejemplo: 'USD'
+AS
+BEGIN
+    DECLARE @Object AS INT;
+    DECLARE @Response AS VARCHAR(8000);
+    -- Usamos la API de ExchangeRate que es muy simple y gratuita para obtener la cotización de la moneda en ARS
+    DECLARE @Url VARCHAR(200) = 'https://api.exchangerate-api.com/v4/latest/' + @Moneda;
+
+    EXEC sp_OACreate 'MSXML2.XMLHTTP', @Object OUT;
+    EXEC sp_OAMethod @Object, 'open', NULL, 'GET', @Url, 'false';
+    EXEC sp_OAMethod @Object, 'send';
+    EXEC sp_OAGetProperty @Object, 'responseText', @Response OUT;
+
+    -- Aquí el JSON trae un objeto que contiene el valor para 'ARS'
+    DECLARE @Precio DECIMAL(18, 8) = CAST(JSON_VALUE(@Response, '$.rates.ARS') AS DECIMAL(18,8));
+    MERGE Area_Reglas_Negocio.Cotizaciones AS target
+    USING (SELECT @Moneda AS Moneda) AS source
+    ON (target.Moneda = source.Moneda)
+    WHEN MATCHED THEN
+        UPDATE SET Precio = CAST(@Precio AS DECIMAL(18,8)), Fecha_Captura = GETDATE()
+    WHEN NOT MATCHED THEN
+        INSERT (Moneda, Precio, Fecha_Captura)
+        VALUES (@Moneda, CAST(@Precio AS DECIMAL(18,8)), GETDATE());
+
+    EXEC sp_OADestroy @Object;
+END
+GO
 ---------------------------------------------------------------
 --                  IMPORTACIÓN DE DATOS                     --
 ---------------------------------------------------------------
