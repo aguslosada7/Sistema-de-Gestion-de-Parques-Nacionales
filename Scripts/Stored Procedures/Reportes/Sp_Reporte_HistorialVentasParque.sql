@@ -76,8 +76,8 @@ BEGIN
         v.Fecha AS [Fecha de Venta],
         pv.Descripcion AS [Punto de Venta],
         fp.Descripcion AS [Forma de Pago],
-        (ISNULL(ce.CantidadEntradas, 0))/@Cotizacion AS [Entradas Vendidas],
-        (ISNULL(ca.CantidadActividades, 0))/@Cotizacion AS [Actividades Contratadas],
+        (ISNULL(ce.CantidadEntradas, 0)) AS [Entradas Vendidas],
+        (ISNULL(ca.CantidadActividades, 0)) AS [Actividades Contratadas],
         -- Sumamos los montos de las dos CTE para obtener el total final del ticket factura
         ((ISNULL(ce.MontoTotalEntradas, 0) + ISNULL(ca.MontoTotalActividades, 0))/@Cotizacion) AS [Total Facturado]
     FROM Area_Comercial.Venta v
