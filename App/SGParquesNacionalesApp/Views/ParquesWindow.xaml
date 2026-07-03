@@ -1,0 +1,71 @@
+<Window x:Class="SGParquesNacionalesApp.Views.ParquesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SGParquesNacionalesApp.Views.Controls"
+        Title="Parques Nacionales"
+        Height="600" Width="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundCreamBrush}"
+        FontFamily="{StaticResource PrimaryFont}"
+        Icon="/Resources/favicon.ico">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="72"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <controls:SidebarControl Grid.Column="0" BackClick="OnSidebarBack"/>
+
+        <!-- Main Content -->
+        <Grid Grid.Column="1" Background="{StaticResource BackgroundCreamBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header bar with Add button -->
+            <Border Grid.Row="0" Background="{StaticResource PrimaryGreenBrush}"
+                    Padding="20,14">
+                <Button x:Name="BtnAgregarParque"
+                        Click="OnAgregarParqueClick"
+                        Background="{StaticResource PrimaryGreenBrush}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{StaticResource PrimaryGreenLightBrush}"
+                                    CornerRadius="8" Padding="16,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="+" FontSize="18" FontWeight="Bold"
+                                               Foreground="White" VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+                                    <TextBlock Text="Agregar nuevo parque"
+                                               FontSize="13" FontWeight="SemiBold"
+                                               Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background"
+                                            Value="{StaticResource PrimaryGreenDarkBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Border>
+
+            <!-- Parks grid -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <WrapPanel x:Name="ParquesPanel"
+                           Margin="16,16,16,16"
+                           Orientation="Horizontal"/>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
