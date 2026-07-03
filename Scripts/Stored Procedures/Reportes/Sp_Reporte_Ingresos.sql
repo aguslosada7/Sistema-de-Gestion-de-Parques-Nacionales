@@ -7,8 +7,25 @@
 */
 USE SGParquesNacionales
 GO
-CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteIngresos AS
+CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteIngresos @Parque VARCHAR(80)
+AS
 BEGIN 
+    -- 1. Declarar variable para almacenar el ID del parque
+    DECLARE @IdParque INT;
+
+    -- 2. Buscar el ID del parque en base al nombre ingresado
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @Parque AND Activo = 1;
+
+    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
+    IF @IdParque IS NULL
+    BEGIN
+        -- Lanzamos un error personalizado y detenemos el procedimiento
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
+        RETURN;
+    END;
+
     WITH TodosLosIngresos AS (
         -- 1. Traemos solo lo de Entradas
         SELECT 
@@ -40,11 +57,12 @@ BEGIN
             cs.IdParque, 
             YEAR(p.Fecha_Pago), MONTH(p.Fecha_Pago), DATEPART(WEEK,p.Fecha_Pago),
             0, 0, 0, 
-            p.Monto_Abonado -- ¡OJO ACA! Reemplazá 'Monto_Abonado' por tu columna real de dinero
+            p.Monto_Abonado -- 
         FROM Area_Negocios.Pago_Canon p
         INNER JOIN Area_Negocios.Canon c ON c.IdCanon = p.IdCanon
         INNER JOIN Area_Negocios.Concesion cs ON cs.IdConcesion = c.IdConcesion
     )
+
 
     -- La consulta XML
     SELECT 
@@ -65,7 +83,7 @@ BEGIN
             FOR XML PATH('ReporteSemanal'), TYPE
         )
     FROM Area_Infraestructura.Parque pq
-    WHERE pq.Activo = 1 -- Solo parques activos (si aplica)
+    WHERE pq.Activo = 1 AND pq.IdParque = @IdParque-- Solo parques activos
     FOR XML PATH('Parque'), ROOT('IngresosParques'), TYPE;
 END
 GO
