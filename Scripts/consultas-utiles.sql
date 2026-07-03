@@ -1,3 +1,14 @@
+/*
+#Universidad Nacional de la Matanza
+#Materia: 3641 - Bases de Datos Aplicada 
+#Fecha: 02/07/2026
+#Integrantes: Barreto Lautaro, Losada Agustina, Miranda Guillermo, Villar Facundo
+#Descripción: Este script tiene muchas consultas útiles que se suelen usar frecuentemente.
+Es solo a modo de acceso rápido
+*/
+USE SGParquesNacionales
+GO
+
 -- Chequear que no quede ninguna transaccion abierta
 SELECT 
     st.session_id,

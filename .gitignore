@@ -11,3 +11,7 @@
 # Backup and temp files
 *.bak
 *.tmp
+
+## Visual Studio build results
+[Bb]in/
+[Oo]bj/
