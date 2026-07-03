@@ -19,19 +19,65 @@ BEGIN
         SET NOCOUNT ON;
         BEGIN TRANSACTION;
 
-        -- 1. Crear al menos 5 empresas concesionarias
-        IF @Empresas = 1 AND NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria)
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Vigente')
         BEGIN
-            EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Agus Inc.';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Umbrella Corp';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'YPF';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Freddy Fazbears Pizza';
-            EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Claure y Co.';
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Vigente'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Adeudado')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Adeudado'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Saldado en Término')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Saldado en Término'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Saldado con Atraso')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Saldado con Atraso'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Exento')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Exento'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Extinguido')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Extinguido'
+        END
 
+        -- 1. Crear al menos 5 empresas concesionarias
+        IF @Empresas = 1
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Agus Inc.')
+            begin
+                EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Agus Inc.';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Umbrella Corp')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Umbrella Corp';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'YPF')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'YPF';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Freddy Fazbears Pizza')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Freddy Fazbears Pizza';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Claure y Co.')
+            begin
+                EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Claure y Co.';
+            end
+        END
+
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Tipo_Actividad_Concesion where Descripcion like 'Regadero')
+        BEGIN
             EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Regadero';
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Tipo_Actividad_Concesion where Descripcion like 'Restaurante')
+        BEGIN
             EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Restaurante';
         END
-       
+
         -- 2. Crear al menos 10 Concesiones
         IF @Concesiones = 1
         BEGIN

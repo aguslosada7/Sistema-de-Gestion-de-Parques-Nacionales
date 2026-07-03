@@ -3645,7 +3645,7 @@ BEGIN
         
         DECLARE @IdConcesionNueva INT, @FechaVencimiento DATE
         SET @IdConcesionNueva = SCOPE_IDENTITY()
-        SET @FechaVencimiento = DATEADD(month, 1, @Fecha_Inicio)
+        SET @FechaVencimiento = DATEADD(DAY, 7 + (ABS(CHECKSUM(NEWID())) % 24), GETDATE())
         DECLARE @EstadoVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
         EXEC Area_Negocios.SP_CrearCanon @EstadoVigente, @IdConcesionNueva, @ImportePrimerCanon, @FechaVencimiento;
 
@@ -4835,7 +4835,6 @@ BEGIN
             TRY_CAST(fecha_distincion AS DATE)
         FROM #Staging_Raw_CSV
         WHERE organizacion IS NOT NULL AND organizacion <> '';
-        -- select * from #Staging_Organizaciones;
 
         -- 1. Insertar Estados de Canon (si no existen)
         IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion IN ('Vigente', 'Adeudado', 'Saldado en Término', 'Saldado con Atraso', 'Exento', 'Extinguido'))
@@ -4901,34 +4900,18 @@ BEGIN
                 
                 IF @EmpresaNombre IS NOT NULL
                 BEGIN
+                    DECLARE @MontoRand DECIMAL(13,3) = 300000 + (ABS(CHECKSUM(NEWID())) % 50000)
                     EXECUTE Area_Negocios.SP_CrearConcesion 
                     @IdTipoActividadConcesion = @RandomTipoAct, 
                     @IdEmpresa = @MinId, 
                     @IdParque = @RandomParque, 
                     @Fecha_Inicio = @FechaIni, 
-                    @Fecha_Fin = @FechaFin;
+                    @Fecha_Fin = @FechaFin,
+                    @ImportePrimerCanon = @MontoRand;
                 END
 
                 SET @MinId = @MinId + 1;
             END
-
-            -- 5. Generar el Primer Canon de cada Concesión recién creada
-            DECLARE @IdVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
-            
-            INSERT INTO Area_Negocios.Canon (IdConcesion, IdEstado, Monto_Mensual, Fecha_Vencimiento)
-            SELECT 
-                c.IdConcesion,
-                @IdVigente,
-                CASE 
-                    -- Rangos aleatorios según rubro
-                    WHEN tac.Descripcion LIKE '%Alojamiento%' THEN 300000 + (ABS(CHECKSUM(NEWID())) % 200000)
-                    WHEN tac.Descripcion LIKE '%Gastronomía%' THEN 150000 + (ABS(CHECKSUM(NEWID())) % 100000)
-                    ELSE 50000 + (ABS(CHECKSUM(NEWID())) % 50000)
-                END,
-                DATEADD(DAY, 7 + (ABS(CHECKSUM(NEWID())) % 24), GETDATE())
-            FROM Area_Negocios.Concesion c
-            INNER JOIN Area_Negocios.Tipo_Actividad_Concesion tac ON c.IdTipoActividadConcesion = tac.IdTipoActividadConcesion
-            WHERE NOT EXISTS (SELECT 1 FROM Area_Negocios.Canon ca WHERE ca.IdConcesion = c.IdConcesion);
         END
 
         COMMIT TRANSACTION;
@@ -5807,55 +5790,150 @@ BEGIN
         -- ==============================================================================
         --  CREACION DE REGIONES, PROVINCIAS, TIPOS DE PARQUE Y TIPOS DE VISITANTE
         -- ==============================================================================
-
-        IF @Regiones = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region)
+        IF @Regiones = 1
         BEGIN
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Norte';
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Centro Este')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Centro')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Noreste')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Noroeste')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Patagonia Austral')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Patagonia Norte')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Norte';
+                END
         END
 
-        IF @Provincias = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia)
+        IF @Provincias = 1
         BEGIN
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Cordoba', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Rioja', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Juan', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Luis', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Mendoza', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Buenos Aires', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Entre Rios', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Fe', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chaco', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Corrientes', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Formosa', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Misiones', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Jujuy', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santiago Del Estero', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Salta', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tucuman', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Cruz', @NombreRegion = 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tierra Del Fuego', @NombreRegion = 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chubut', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Pampa', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Neuquen', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Rio Negro', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Catamarca', @NombreRegion = 'Región Noroeste';
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Cordoba')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Cordoba', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'La Rioja')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Rioja', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'San Juan')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Juan', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'San Luis')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Luis', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Mendoza')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Mendoza', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Buenos Aires')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Buenos Aires', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Entre Rios')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Entre Rios', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santa Fe')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Fe', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Chaco')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chaco', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Corrientes')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Corrientes', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Formosa')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Formosa', @NombreRegion = 'Región Noreste';
+                END 
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Misiones')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Misiones', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Jujuy')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Jujuy', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santiago Del Estero')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santiago Del Estero', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Salta')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Salta', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Tucuman')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tucuman', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santa Cruz')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Cruz', @NombreRegion = 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Tierra Del Fuego')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tierra Del Fuego', @NombreRegion = 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Chubut')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chubut', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'La Pampa')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Pampa', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Neuquen')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Neuquen', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Rio Negro')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Rio Negro', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Catamarca')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Catamarca', @NombreRegion = 'Región Noroeste';
+                END
         END
-
+        
         -- Inserción de Tipos de Parque y Tipos de Visitante
-        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  in ('Parque Nacional', 'Reserva Natural', 'Monumento Natural'))
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Parque Nacional')
         BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Parque Nacional';
+        END
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Reserva Natural')
+        BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Reserva Natural';
+        END
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Monumento Natural')
+        BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Monumento Natural';
         END
-
-        IF @TiposVisitante = 1 AND NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion in ('Residente', 'No residente'))
+                    
+        IF NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion LIKE 'Residente')
         BEGIN
             EXEC Area_Comercial.SP_CrearTipoVisitante 'Residente';
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion LIKE 'No residente')
+        BEGIN
             EXEC Area_Comercial.SP_CrearTipoVisitante 'No residente';
         END
 
@@ -5957,30 +6035,84 @@ BEGIN
 END
 go
 
+/*
+#Universidad Nacional de la Matanza
+#Materia: 3641 - Bases de Datos Aplicada 
+#Fecha: 09/06/2026
+#Integrantes: Barreto Lautaro, Losada Agustina, Miranda Guillermo, Villar Facundo
+#Descripción: Este script se encarga de crear el Stored Procedure utilizado para generar seed data del área de negocios.
+*/
+
 CREATE OR ALTER PROCEDURE Area_Negocios.Sp_AreaNegociosSeed
     @Empresas BIT = 1,
-    @Concesiones BIT = 1
+    @Concesiones BIT = 1,
+    @CanonesYPagos BIT = 1
 AS
 BEGIN
     BEGIN TRY
-        set nocount on;
+        SET NOCOUNT ON;
         BEGIN TRANSACTION;
 
-        -- Crear al menos 5 empresas concesionarias
-        IF @Empresas = 1 AND NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria)
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Vigente')
         BEGIN
-            EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Agus Inc.';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Umbrella Corp';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'YPF';
-            EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Freddy Fazbears Pizza';
-            EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Claure y Co.';
-
-            EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Regadero';
-            EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Restaurante';
-
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Vigente'
         END
-       
-        -- Crear al menos 10 Concesiones
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Adeudado')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Adeudado'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Saldado en Término')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Saldado en Término'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Saldado con Atraso')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Saldado con Atraso'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Exento')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Exento'
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Estado_Canon where Descripcion like 'Extinguido')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearEstadoCanon 'Extinguido'
+        END
+
+        -- 1. Crear al menos 5 empresas concesionarias
+        IF @Empresas = 1
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Agus Inc.')
+            begin
+                EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Agus Inc.';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Umbrella Corp')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Umbrella Corp';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'YPF')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'YPF';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Freddy Fazbears Pizza')
+            begin
+                EXEC Area_Negocios.Sp_CrearEmpresaConcesionaria 'Freddy Fazbears Pizza';
+            end
+            if NOT EXISTS (SELECT 1 FROM Area_Negocios.Empresa_Concesionaria where Nombre like 'Claure y Co.')
+            begin
+                EXEC Area_Negocios.SP_CrearEmpresaConcesionaria 'Claure y Co.';
+            end
+        END
+
+        if NOT EXISTS (SELECT 1 FROM Area_Negocios.Tipo_Actividad_Concesion where Descripcion like 'Regadero')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Regadero';
+        END
+        if NOT EXISTS (SELECT 1 FROM Area_Negocios.Tipo_Actividad_Concesion where Descripcion like 'Restaurante')
+        BEGIN
+            EXEC Area_Negocios.SP_CrearTipoActividadConcesion @Descripcion = 'Restaurante';
+        END
+        
+        -- 2. Crear al menos 10 Concesiones
         IF @Concesiones = 1
         BEGIN
             DECLARE @TotalConcesiones INT = (SELECT COUNT(*) FROM Area_Negocios.Concesion);
@@ -5988,16 +6120,70 @@ BEGIN
             BEGIN
                 DECLARE @ConNo INT = 1;
                 WHILE @ConNo <= 10
-                    BEGIN
+                BEGIN
                     DECLARE @RandParqueCon INT = (SELECT TOP 1 IdParque FROM Area_Infraestructura.Parque ORDER BY NEWID());
                     DECLARE @RandEmpId INT = (SELECT TOP 1 IdEmpresa FROM Area_Negocios.Empresa_Concesionaria ORDER BY NEWID());
                     DECLARE @RandTipoConId INT = (SELECT TOP 1 IdTipoActividadConcesion FROM Area_Negocios.Tipo_Actividad_Concesion ORDER BY NEWID());
-                    DECLARE @FInicio DATE = DATEADD(DAY, -CAST(RAND() * 365 AS INT), GETDATE());
+                    DECLARE @FInicio DATE = DATEADD(MONTH, -CAST((RAND() * 12) + 3 AS INT), GETDATE());
                     DECLARE @FFin DATE = DATEADD(YEAR, 5, @FInicio);
-                    EXEC Area_Negocios.SP_CrearConcesion @RandTipoConId, @RandEmpId, @RandParqueCon, @FInicio, @FFin
+                    DECLARE @ImporteRand DECIMAL = ABS(CHECKSUM(NEWID())) % 360000
+                    EXEC Area_Negocios.SP_CrearConcesion @RandTipoConId, @RandEmpId, @RandParqueCon, @FInicio, @FFin, @ImporteRand
+                    
                     SET @ConNo = @ConNo + 1;
                 END
             END
+        END
+
+        -- 3. [NUEVO BLOQUE SET-BASED] Crear Cánones y Pagos con VARIABILIDAD REAL
+        IF @CanonesYPagos = 1
+        BEGIN
+            DECLARE @IdEstadoVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
+            DECLARE @IdEstadoSaldado INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Saldado en Término');
+
+            -- Modificamos la variable tabla para atrapar también el monto generado
+            DECLARE @CanonesPagados TABLE (
+                IdCanon INT,
+                Fecha_Vencimiento DATE,
+                Monto DECIMAL(10,2)
+            );
+
+            -- ESCENARIO A: Canon pagado al día (Venció hace 2 meses y se pagó) -> APLICAMOS A TODAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            OUTPUT inserted.IdCanon, inserted.Fecha_Vencimiento, inserted.Monto_Mensual INTO @CanonesPagados (IdCanon, Fecha_Vencimiento, Monto)
+            SELECT 
+                IdConcesion, 
+                -- Magia SQL: Genera un monto aleatorio entre $20.000 y $120.000 por fila
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, -2, GETDATE()), 
+                @IdEstadoSaldado
+            FROM Area_Negocios.Concesion;
+
+            -- Insertamos los recibos exactos usando los valores que atrapamos
+            INSERT INTO Area_Negocios.Pago_Canon (IdCanon, Fecha_Pago, Monto_Abonado)
+            SELECT IdCanon, DATEADD(DAY, -3, Fecha_Vencimiento), Monto
+            FROM @CanonesPagados;
+
+            -- ESCENARIO B: Canon Atrasado / Adeudado (Venció hace 1 mes y NO se pagó)
+            -- SOLO SE LO APLICAMOS A ALGUNAS EMPRESAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            SELECT 
+                IdConcesion, 
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, -1, GETDATE()), 
+                @IdEstadoVigente
+            FROM Area_Negocios.Concesion
+            -- Este WHERE hace que solo 1 de cada 3 concesiones sufra atrasos en los pagos
+            WHERE IdConcesion % 3 = 0; 
+
+            -- ESCENARIO C: Canon Vigente (Vence el mes que viene) -> APLICAMOS A TODAS
+            INSERT INTO Area_Negocios.Canon (IdConcesion, Monto_Mensual, Fecha_Vencimiento, IdEstado)
+            SELECT 
+                IdConcesion, 
+                (ABS(CHECKSUM(NEWID())) % 100000) + 20000.00, 
+                DATEADD(MONTH, 1, GETDATE()), 
+                @IdEstadoVigente
+            FROM Area_Negocios.Concesion;
+
         END
 
         COMMIT TRANSACTION;
@@ -6907,6 +7093,553 @@ BEGIN
 END
 GO
 
+-- ---------------------REPORTES----------------------------------------- --
+-- ---------------------------------------------------------------------- --
+
+CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteVisitas @Parque VARCHAR(80)
+AS
+BEGIN
+    -- 1. Declarar variable para almacenar el ID del parque
+    DECLARE @IdParque INT;
+
+    -- 2. Buscar el ID del parque en base al nombre ingresado
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @Parque AND Activo = 1;
+
+    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
+    IF @IdParque IS NULL
+    BEGIN
+        -- Lanzamos un error personalizado y detenemos el procedimiento
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
+        RETURN;
+    END
+        SELECT p.Nombre AS PARQUE,
+        YEAR(e.Fecha_Acceso) AS AÑO,
+        MONTH(e.Fecha_Acceso) AS MES,
+        DATEPART(WEEK, e.Fecha_Acceso) AS SEMANA,
+        COUNT(e.IdEntrada) AS 'TOTAL VISITAS'
+        FROM Area_Infraestructura.Parque p 
+        JOIN Area_Comercial.Entrada e ON e.IdParque = p.IdParque
+        WHERE p.Activo = 1 AND p.IdParque = @IdParque
+        GROUP BY p.Nombre, YEAR(e.Fecha_Acceso), MONTH(e.Fecha_Acceso), DATEPART(WEEK, e.Fecha_Acceso)
+        ORDER BY PARQUE, AÑO, MES, SEMANA
+
+END 
+GO
+
+--REPORTE INGRESOS
+GO
+CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteIngresos @Parque VARCHAR(80)
+AS
+BEGIN 
+    -- 1. Declarar variable para almacenar el ID del parque
+    DECLARE @IdParque INT;
+
+    -- 2. Buscar el ID del parque en base al nombre ingresado
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @Parque AND Activo = 1;
+
+    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
+    IF @IdParque IS NULL
+    BEGIN
+        -- Lanzamos un error personalizado y detenemos el procedimiento
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
+        RETURN;
+    END;
+    WITH TodosLosIngresos AS (
+        -- 1. Traemos solo lo de Entradas
+        SELECT 
+            v.IdParque, 
+            YEAR(v.Fecha) AS AÑO, MONTH(v.Fecha) AS MES, DATEPART(WEEK,v.Fecha) AS SEMANA,
+            d.Cantidad AS CantidadEntradas, 
+            d.Subtotal AS IngresosEntradas, 
+            0 AS IngresosActividades, 
+            0 AS IngresosConcesiones
+        FROM Area_Comercial.Detalle_Venta_Entrada d
+        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = d.IdVenta
+
+        UNION ALL
+
+        -- 2. Traemos solo lo de Actividades
+        SELECT 
+            v.IdParque, 
+            YEAR(v.Fecha), MONTH(v.Fecha), DATEPART(WEEK,v.Fecha),
+            0, 0, 
+            c.Monto, 
+            0
+        FROM Area_Excursiones.Contratacion_Actividad c
+        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = c.IdVenta
+
+        UNION ALL
+
+        -- 3. Traemos solo lo de Concesiones
+        SELECT 
+            cs.IdParque, 
+            YEAR(p.Fecha_Pago), MONTH(p.Fecha_Pago), DATEPART(WEEK,p.Fecha_Pago),
+            0, 0, 0, 
+            p.Monto_Abonado -- 
+        FROM Area_Negocios.Pago_Canon p
+        INNER JOIN Area_Negocios.Canon c ON c.IdCanon = p.IdCanon
+        INNER JOIN Area_Negocios.Concesion cs ON cs.IdConcesion = c.IdConcesion
+    )
+
+    -- La consulta XML
+    SELECT 
+        pq.Nombre AS [@Nombre], -- El parque como atributo
+        (
+            -- Subconsulta para agrupar los ingresos de ese parque
+            SELECT 
+                t.AÑO AS [@Año],
+                t.MES AS [@Mes],
+                t.SEMANA AS [@Semana],
+                ISNULL(SUM(t.CantidadEntradas), 0) AS [TotalEntradas],
+                ISNULL(SUM(t.IngresosEntradas), 0) AS [IngresosEntradas],
+                ISNULL(SUM(t.IngresosActividades), 0) AS [IngresosActividades],
+                ISNULL(SUM(t.IngresosConcesiones), 0) AS [IngresosConcesiones]
+            FROM TodosLosIngresos t
+            WHERE t.IdParque = pq.IdParque
+            GROUP BY t.AÑO, t.MES, t.SEMANA
+            FOR XML PATH('ReporteSemanal'), TYPE
+        )
+    FROM Area_Infraestructura.Parque pq
+    WHERE pq.Activo = 1 AND pq.IdParque = @IdParque-- Solo parques activos
+    FOR XML PATH('Parque'), ROOT('IngresosParques'), TYPE;
+END
+GO
+
+--REPORTE DEUDORES
+
+CREATE OR ALTER PROCEDURE Area_Negocios.Sp_ReporteDeudores AS
+BEGIN 
+    WITH MesesAtrasados AS(
+    SELECT c.IdConcesion, 
+    COUNT(c.IdCanon) AS [Cantidad Meses Atrasados],
+    SUM(c.Monto_Mensual - ISNULL(p.MontoAbonado, 0)) AS DEUDA
+    FROM Area_Negocios.Canon c
+
+    LEFT JOIN (
+        SELECT IdCanon, SUM(Monto_Abonado) AS MontoAbonado
+        FROM Area_Negocios.Pago_Canon
+        GROUP BY IdCanon
+    ) p ON p.IdCanon = c.IdCanon
+
+    WHERE  c.Fecha_Vencimiento < GETDATE()
+    AND (p.MontoAbonado IS NULL OR p.MontoAbonado < c.Monto_Mensual)
+    GROUP BY c.IdConcesion 
+)
+
+SELECT e.Nombre AS [Empresa Concesionaria], 
+c.IdConcesion  AS [Id Concesión],
+m.[Cantidad Meses Atrasados], 
+m.DEUDA AS [Deuda Total]
+FROM Area_Negocios.Empresa_Concesionaria e
+JOIN Area_Negocios.Concesion c ON c.IdEmpresa = e.IdEmpresa
+JOIN MesesAtrasados m ON m.IdConcesion = c.IdConcesion
+
+END 
+GO
+
+--REPORTE MATRIZ DE VISITAS
+CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_Reporte_VisitasAnuales 
+    @Año INT
+AS 
+BEGIN 
+    WITH VistasMensuales AS(
+        SELECT  
+        p.Nombre AS Parque,
+        e.IdEntrada AS Entradas,
+        MONTH(e.Fecha_Acceso) AS Mes
+        FROM Area_Comercial.Entrada e
+        JOIN Area_Infraestructura.Parque p ON p.IdParque = e.IdParque
+        WHERE YEAR(e.Fecha_Acceso) = @Año
+    )
+    SELECT Parque,
+    ISNULL([1], 0) AS Enero,
+    ISNULL([2], 0) AS Febrero,
+    ISNULL([3], 0) AS Marzo,
+    ISNULL([4], 0) AS Abril,
+    ISNULL([5], 0) AS Mayo,
+    ISNULL([6], 0) AS Junio,
+    ISNULL([7], 0) AS Julio,
+    ISNULL([8], 0) AS Agosto,
+    ISNULL([9], 0) AS Septiembre,
+    ISNULL([10], 0) AS Octubre,
+    ISNULL([11], 0) AS Noviembre,
+    ISNULL([12], 0) AS Diciembre
+    FROM VistasMensuales
+    PIVOT(COUNT(Entradas) FOR Mes IN ([1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12])
+    )AS pvt
+END
+GO
+
+--REPORTES PARQUES Y CONSECIONES XML
+CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteParquesYConcesionesXML
+AS
+BEGIN 
+SELECT
+p.IdParque AS [@Id], 
+        p.Nombre AS [NombreParque],
+        
+        -- SUBCONSULTA CORRELACIONADA: Construye el vector anidado de concesiones
+        (
+            SELECT 
+                c.IdConcesion AS [@IdConcesion],
+                c.Fecha_Inicio AS [FechaInicio],
+                c.Fecha_Fin AS [FechaFin],
+                e.Nombre AS [Titular],
+                ta.Descripcion AS [ServicioPrestado]
+            FROM Area_Negocios.Concesion c
+            INNER JOIN Area_Negocios.Empresa_Concesionaria e ON c.IdEmpresa = e.IdEmpresa
+            LEFT JOIN Area_Negocios.Tipo_Actividad_Concesion ta ON c.IdTipoActividadConcesion = ta.IdTipoActividadConcesion
+            WHERE c.IdParque = p.IdParque -- Relación jerárquica con el parque externo
+            FOR XML PATH('Concesion'), TYPE -- Genera los nodos hijos como XML 
+        ) AS [Concesiones] -- Nombre del nodo contenedor del vector
+
+    FROM Area_Infraestructura.Parque p
+    WHERE p.Activo = 1 -- Filtro de borrado lógico 
+    FOR XML PATH('Parque'), ROOT('Parques'), TYPE; 
+    -- 'Parque' define el nodo de cada fila, 'ROOT' envuelve todo en una etiqueta contenedora.
+
+END 
+GO
+
+GO
+
+CREATE OR ALTER PROCEDURE Area_Excursiones.Sp_ReporteRankingActividades
+@NombreParque VARCHAR(80)
+AS
+BEGIN 
+    DECLARE @Parque VARCHAR(80) = @NombreParque;
+    DECLARE @IdParque INT;
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @Parque AND Activo = 1;
+
+    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
+    IF @IdParque IS NULL
+    BEGIN
+        -- Lanzamos un error personalizado y detenemos el procedimiento
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
+        RETURN;
+    END;
+
+    WITH DemandaActividades AS(
+        SELECT 
+        v.IdParque AS Parque,
+        c.IdActividad AS Actividad, 
+        COUNT(c.IdContratacion) as Demanda
+        FROM Area_Excursiones.Contratacion_Actividad c
+        JOIN Area_Comercial.Venta v ON v.IdVenta = c.IdVenta
+        WHERE c.Activo = 1 AND v.IdParque = @IdParque
+        GROUP BY v.IdParque, c.IdActividad
+    )
+
+    SELECT P.Nombre AS [Nombre Parque], a.Nombre AS [Actividad], d.Demanda AS [Cantidad de Contrataciones], 
+    RANK() OVER (PARTITION BY d.Parque ORDER BY d.Demanda DESC) AS [Ranking]
+    FROM Area_Infraestructura.Parque p
+    JOIN DemandaActividades d ON d.Parque = p.IdParque
+    JOIN Area_Excursiones.Actividad a ON a.IdActividad = d.Actividad
+    WHERE p.IdParque = @IdParque
+
+END
+
+GO
+
+CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteOperativoParque
+@NombreParque VARCHAR(80)
+AS
+BEGIN 
+    -- 1. Declaración y búsqueda del IdParque
+    DECLARE @IdParque INT;
+    
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @NombreParque AND Activo = 1;
+
+    -- 2. Verificación: Si @IdParque es NULL, el parque no existe o fue dado de baja lógica
+    IF @IdParque IS NULL
+    BEGIN
+        -- Lanzamos un error personalizado y detenemos el procedimiento
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
+        RETURN;
+    END;
+
+    -- 3. Uso de CTE para calcular métricas operativas de forma aislada
+    WITH CTE_Actividades AS (
+        SELECT IdParque, COUNT(IdActividad) AS ActividadesDisponibles
+        FROM Area_Excursiones.Actividad
+        WHERE Activo = 1 AND IdParque = @IdParque
+        GROUP BY IdParque
+    ),
+    CTE_Guardaparques AS (
+        SELECT IdParque, COUNT(IdGuardaparque) AS GuardaparquesActivos
+        FROM Area_Infraestructura.Guardaparque 
+        WHERE Activo = 1 AND IdParque = @IdParque
+        GROUP BY IdParque
+    )
+
+    -- 4. Consulta final: Cruzamos la info estática del parque con las métricas de los CTE
+    SELECT 
+        p.Nombre AS [Nombre del Parque],
+        p.Superficie AS [Superficie (Hectáreas)],
+        tp.Descripcion AS [Tipo de Parque],
+        prov.Nombre AS [Provincia],
+        r.Nombre AS [Región],
+
+        -- Usamos ISNULL para que muestre 0 en lugar de NULL si no hay registros en los CTE
+        ISNULL(ca.ActividadesDisponibles, 0) AS [Total Actividades Disponibles],
+        ISNULL(cg.GuardaparquesActivos, 0) AS [Total Guardaparques Activos]
+    FROM Area_Infraestructura.Parque p
+    INNER JOIN Area_Infraestructura.Tipo_Parque tp ON p.IdTipoParque = tp.IdTipoParque
+    
+    INNER JOIN Area_Infraestructura.Provincia prov ON p.IdProvincia = prov.IdProvincia 
+    JOIN Area_Infraestructura.Region r ON prov.IdRegion = r.IdRegion
+    LEFT JOIN CTE_Actividades ca ON ca.IdParque = p.IdParque
+    LEFT JOIN CTE_Guardaparques cg ON cg.IdParque = p.IdParque
+    WHERE p.IdParque = @IdParque;
+
+END
+
+GO
+
+CREATE OR ALTER PROCEDURE Area_Comercial.Sp_HistorialVentasParque
+@NombreParque VARCHAR(80)
+AS
+BEGIN 
+    -- Evitamos mensajes de recuento de filas para optimizar el rendimiento
+    SET NOCOUNT ON;
+
+    -- 1. Declaración y búsqueda del IdParque
+    DECLARE @IdParque INT;
+    
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @NombreParque AND Activo = 1; 
+
+    -- 2. Verificación: Si el parque no existe o está dado de baja
+    IF @IdParque IS NULL
+    BEGIN
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
+        RETURN;
+    END;
+
+    -- 3. Uso de CTE para calcular los detalles del ticket de forma agrupada
+    WITH CTE_Entradas AS (
+        SELECT 
+            dve.IdVenta,
+            SUM(dve.Cantidad) AS CantidadEntradas,
+            SUM(dve.Subtotal) AS MontoTotalEntradas 
+        FROM Area_Comercial.Detalle_Venta_Entrada dve
+        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = dve.IdVenta
+        WHERE v.IdParque = @IdParque
+        GROUP BY dve.IdVenta
+    ),
+    CTE_Actividades AS (
+        SELECT 
+            ca.IdVenta,
+            COUNT(ca.IdContratacion) AS CantidadActividades,
+            SUM(ca.Monto) AS MontoTotalActividades
+        FROM Area_Excursiones.Contratacion_Actividad ca
+        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = ca.IdVenta
+        WHERE v.IdParque = @IdParque AND ca.Activo = 1
+        GROUP BY ca.IdVenta
+    )
+
+    -- 4. Consulta final: Historial de tickets cruzado con sus acumulados
+    SELECT 
+        p.Nombre AS [Nombre del Parque],
+        v.IdVenta AS [Nro de Ticket],
+        v.Fecha AS [Fecha de Venta],
+        pv.Descripcion AS [Punto de Venta],
+        fp.Descripcion AS [Forma de Pago],
+        ISNULL(ce.CantidadEntradas, 0) AS [Entradas Vendidas],
+        ISNULL(ca.CantidadActividades, 0) AS [Actividades Contratadas],
+        -- Sumamos los montos de las dos CTE para obtener el total final del ticket factura
+        (ISNULL(ce.MontoTotalEntradas, 0) + ISNULL(ca.MontoTotalActividades, 0)) AS [Total Facturado]
+    FROM Area_Comercial.Venta v
+    INNER JOIN Area_Comercial.Punto_De_Venta pv ON v.IdPuntoDeVenta = pv.IdPuntoDeVenta
+    INNER JOIN Area_Comercial.Forma_De_Pago fp ON v.IdFormaDePago = fp.IdFormaDePago
+    LEFT JOIN CTE_Entradas ce ON v.IdVenta = ce.IdVenta
+    LEFT JOIN CTE_Actividades ca ON v.IdVenta = ca.IdVenta
+    JOIN Area_Infraestructura.Parque p ON v.IdParque = p.IdParque
+    WHERE v.IdParque = @IdParque
+    ORDER BY v.Fecha DESC; -- Ordenamos para ver las ventas más recientes primero
+
+END
+GO
+
+CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteEstadoConcesiones
+@NombreParque VARCHAR(80)
+AS
+BEGIN 
+    SET NOCOUNT ON;
+
+    -- 1. Declaración y búsqueda del IdParque
+    DECLARE @IdParque INT;
+    
+    SELECT @IdParque = IdParque 
+    FROM Area_Infraestructura.Parque 
+    WHERE Nombre = @NombreParque AND Activo = 1;
+
+    -- 2. Verificación de existencia del parque
+    IF @IdParque IS NULL
+    BEGIN
+        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
+        RETURN;
+    END;
+
+    -- 3. CTE basada en Fechas: Buscamos cuotas vencidas que NO tengan un pago asociado
+    WITH CTE_Deudas AS (
+        SELECT 
+            cn.IdConcesion,
+            SUM(cn.Monto_Mensual) AS MontoTotalAdeudado,
+            COUNT(cn.IdCanon) AS MesesAtrasados
+        FROM Area_Negocios.Canon cn
+        WHERE cn.Fecha_Vencimiento < GETDATE() 
+        AND NOT EXISTS (
+            -- Verificamos que no exista el pago para ese IdCanon específico
+            SELECT 1 
+            FROM Area_Negocios.Pago_Canon pc 
+            WHERE pc.IdCanon = cn.IdCanon
+        )
+        GROUP BY cn.IdConcesion
+    )
+
+    -- 4. Consulta final: Cruzamos las concesiones con la CTE de deudas
+    SELECT 
+        p.Nombre AS [Parque],
+        emp.Nombre AS [Empresa Concesionaria],
+        tac.Descripcion AS [Servicio / Actividad],
+        c.Fecha_Inicio AS [Fecha de Inicio Contrato],
+        c.Fecha_Fin AS [Fecha de Fin Contrato],
+        
+        -- Lógica: "Próximas a vencer" (90 días de margen)
+        CASE 
+            WHEN c.Fecha_Fin < GETDATE() THEN 'Contrato Vencido'
+            WHEN DATEDIFF(DAY, GETDATE(), c.Fecha_Fin) <= 90 THEN 'Próxima a Vencer'
+            ELSE 'Contrato Vigente'
+        END AS [Estado del Contrato],
+        
+        -- Lógica: "Atrasadas con los pagos" calculada desde la CTE
+        CASE 
+            WHEN d.MesesAtrasados > 0 THEN 'Atrasada (' + CAST(d.MesesAtrasados AS VARCHAR) + ' meses)'
+            ELSE 'Al Día'
+        END AS [Estado de Pagos],
+        
+        ISNULL(d.MontoTotalAdeudado, 0) AS [Deuda Acumulada ($)]
+
+    FROM Area_Negocios.Concesion c
+    INNER JOIN Area_Negocios.Empresa_Concesionaria emp ON c.IdEmpresa = emp.IdEmpresa
+    INNER JOIN Area_Negocios.Tipo_Actividad_Concesion tac ON c.IdTipoActividadConcesion = tac.IdTipoActividadConcesion
+    LEFT JOIN CTE_Deudas d ON c.IdConcesion = d.IdConcesion
+    JOIN Area_Infraestructura.Parque p ON c.IdParque = p.IdParque
+    WHERE c.IdParque = @IdParque
+    ORDER BY 
+        c.Fecha_Fin ASC;
+
+END
+GO
+
+CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteVisitasParque
+@IdParque INT 
+AS
+BEGIN
+    BEGIN TRY
+
+        IF NOT EXISTS(SELECT 1 FROM Area_Infraestructura.Parque WHERE IdParque = @IdParque AND Activo = 1)
+        BEGIN 
+            RAISERROR('El parque proporcionado no existe o no está disponible.',16,1)
+        END 
+
+        SELECT p.Nombre AS PARQUE,
+        YEAR(e.Fecha_Acceso) AS AÑO,
+        MONTH(e.Fecha_Acceso) AS MES,
+        DATEPART(WEEK, e.Fecha_Acceso) AS SEMANA,
+        COUNT(e.IdEntrada) AS 'TOTAL VISITAS'
+        FROM Area_Infraestructura.Parque p 
+        JOIN Area_Comercial.Entrada e ON e.IdParque = p.IdParque
+        WHERE p.IdParque = @IdParque
+        GROUP BY p.Nombre, YEAR(e.Fecha_Acceso), MONTH(e.Fecha_Acceso), DATEPART(WEEK, e.Fecha_Acceso)
+        ORDER BY AÑO, MES, SEMANA
+    END TRY
+    BEGIN CATCH 
+        -- 1. Capturamos los datos del error original
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        DECLARE @ErrorSeverity INT = ERROR_SEVERITY();
+        DECLARE @ErrorState INT = ERROR_STATE();
+
+        -- 2. Aseguramos que el estado sea válido para que no falle el RAISERROR
+        IF @ErrorState = 0 SET @ErrorState = 1;
+
+        -- 3. Volvemos a lanzar el mismo error exacto que saltó en el TRY
+        RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+    END CATCH 
+END 
+GO
+
+CREATE OR ALTER PROCEDURE Area_Excursiones.Sp_ReporteHistorialTrabajoGuardaparque
+@IdGuardaparque int
+AS
+BEGIN 
+
+    SET NOCOUNT ON;
+    --El guardaparque no puede ser nulo
+    BEGIN TRY
+    IF @IdGuardaparque IS NULL
+    BEGIN
+        PRINT 'El guardaparque no puede ser nulo'
+        RAISERROR(' Guardaparque Invalido',16,1)
+    END
+
+   --Ahora toca ver si está activo el guarda
+   IF (SELECT 1 FROM Area_Infraestructura.Guardaparque WHERE IdGuardaparque = @IdGuardaparque AND Activo = 1) IS NULL
+   BEGIN
+        PRINT 'El guardaparque no puede estar inactivo'
+        RAISERROR('Guardaparque Invalido',16,1)
+   END
+    
+    OPEN SYMMETRIC KEY SymKey_DNI_SGPN DECRYPTION BY CERTIFICATE Cert_DNI_SGPN;
+
+        SELECT 
+            -- Datos personales desde la vista segura (para que el DNI salga en texto claro)
+            g.IdGuardaparque,
+            g.Nombre,
+            g.Apellido,
+            g.Dni_TextoClaro,
+            g.Fecha_Ingreso,
+            p.Nombre AS ParqueAsignado,
+            
+            -- Historial de trabajo (Ajustá estas columnas según tus tablas reales)
+            h.Fecha_Inicio,
+            h.Fecha_Fin,
+            h.Motivo_Egreso
+            
+        FROM 
+            Area_Infraestructura.Vista_Guardaparques_Seguros g
+            INNER JOIN Area_Infraestructura.Parque p ON g.IdParque = p.IdParque
+            --La estrategia: Join izquierdo
+            LEFT JOIN Area_Infraestructura.Historial_Trabajo_Guardaparque h ON g.IdGuardaparque = h.IdGuardaparque
+            
+        WHERE 
+            g.IdGuardaparque = @IdGuardaparque
+
+
+        -- Cerramos la llave criptográfica al terminar
+        CLOSE SYMMETRIC KEY SymKey_DNI_SGPN;
+    END TRY
+    BEGIN CATCH
+        RAISERROR('Error al generar reporte: Historial de Trabajo de Guardaparque', 16,1)
+        return
+    END CATCH
+END
+
+GO
+
+
+-- -------------------FIN REPORTES------------------------------------------
+
 --//////////////////////////////////////////////////////
 
 --////////////////////////////////////////////////////////////
@@ -7376,549 +8109,3 @@ GRANT SELECT ON OBJECT::Area_Comercial.Venta TO Rol_Comprador;
 GRANT SELECT On object::Area_Comercial.Detalle_Venta_Entrada TO Rol_Comprador;
 GO
 -- /////////////////////////////////////////////////////////////////
-
--- ---------------------REPORTES----------------------------------------- --
--- ---------------------------------------------------------------------- --
-
-CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteVisitas @Parque VARCHAR(80)
-AS
-BEGIN
-    -- 1. Declarar variable para almacenar el ID del parque
-    DECLARE @IdParque INT;
-
-    -- 2. Buscar el ID del parque en base al nombre ingresado
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @Parque AND Activo = 1;
-
-    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
-    IF @IdParque IS NULL
-    BEGIN
-        -- Lanzamos un error personalizado y detenemos el procedimiento
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
-        RETURN;
-    END
-        SELECT p.Nombre AS PARQUE,
-        YEAR(e.Fecha_Acceso) AS AÑO,
-        MONTH(e.Fecha_Acceso) AS MES,
-        DATEPART(WEEK, e.Fecha_Acceso) AS SEMANA,
-        COUNT(e.IdEntrada) AS 'TOTAL VISITAS'
-        FROM Area_Infraestructura.Parque p 
-        JOIN Area_Comercial.Entrada e ON e.IdParque = p.IdParque
-        WHERE p.Activo = 1 AND p.IdParque = @IdParque
-        GROUP BY p.Nombre, YEAR(e.Fecha_Acceso), MONTH(e.Fecha_Acceso), DATEPART(WEEK, e.Fecha_Acceso)
-        ORDER BY PARQUE, AÑO, MES, SEMANA
-
-END 
-GO
-
---REPORTE INGRESOS
-GO
-CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteIngresos @Parque VARCHAR(80)
-AS
-BEGIN 
-    -- 1. Declarar variable para almacenar el ID del parque
-    DECLARE @IdParque INT;
-
-    -- 2. Buscar el ID del parque en base al nombre ingresado
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @Parque AND Activo = 1;
-
-    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
-    IF @IdParque IS NULL
-    BEGIN
-        -- Lanzamos un error personalizado y detenemos el procedimiento
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
-        RETURN;
-    END;
-    WITH TodosLosIngresos AS (
-        -- 1. Traemos solo lo de Entradas
-        SELECT 
-            v.IdParque, 
-            YEAR(v.Fecha) AS AÑO, MONTH(v.Fecha) AS MES, DATEPART(WEEK,v.Fecha) AS SEMANA,
-            d.Cantidad AS CantidadEntradas, 
-            d.Subtotal AS IngresosEntradas, 
-            0 AS IngresosActividades, 
-            0 AS IngresosConcesiones
-        FROM Area_Comercial.Detalle_Venta_Entrada d
-        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = d.IdVenta
-
-        UNION ALL
-
-        -- 2. Traemos solo lo de Actividades
-        SELECT 
-            v.IdParque, 
-            YEAR(v.Fecha), MONTH(v.Fecha), DATEPART(WEEK,v.Fecha),
-            0, 0, 
-            c.Monto, 
-            0
-        FROM Area_Excursiones.Contratacion_Actividad c
-        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = c.IdVenta
-
-        UNION ALL
-
-        -- 3. Traemos solo lo de Concesiones
-        SELECT 
-            cs.IdParque, 
-            YEAR(p.Fecha_Pago), MONTH(p.Fecha_Pago), DATEPART(WEEK,p.Fecha_Pago),
-            0, 0, 0, 
-            p.Monto_Abonado -- 
-        FROM Area_Negocios.Pago_Canon p
-        INNER JOIN Area_Negocios.Canon c ON c.IdCanon = p.IdCanon
-        INNER JOIN Area_Negocios.Concesion cs ON cs.IdConcesion = c.IdConcesion
-    )
-
-    -- La consulta XML
-    SELECT 
-        pq.Nombre AS [@Nombre], -- El parque como atributo
-        (
-            -- Subconsulta para agrupar los ingresos de ese parque
-            SELECT 
-                t.AÑO AS [@Año],
-                t.MES AS [@Mes],
-                t.SEMANA AS [@Semana],
-                ISNULL(SUM(t.CantidadEntradas), 0) AS [TotalEntradas],
-                ISNULL(SUM(t.IngresosEntradas), 0) AS [IngresosEntradas],
-                ISNULL(SUM(t.IngresosActividades), 0) AS [IngresosActividades],
-                ISNULL(SUM(t.IngresosConcesiones), 0) AS [IngresosConcesiones]
-            FROM TodosLosIngresos t
-            WHERE t.IdParque = pq.IdParque
-            GROUP BY t.AÑO, t.MES, t.SEMANA
-            FOR XML PATH('ReporteSemanal'), TYPE
-        )
-    FROM Area_Infraestructura.Parque pq
-    WHERE pq.Activo = 1 AND pq.IdParque = @IdParque-- Solo parques activos
-    FOR XML PATH('Parque'), ROOT('IngresosParques'), TYPE;
-END
-GO
-
---REPORTE DEUDORES
-
-CREATE OR ALTER PROCEDURE Area_Negocios.Sp_ReporteDeudores AS
-BEGIN 
-    WITH MesesAtrasados AS(
-    SELECT c.IdConcesion, 
-    COUNT(c.IdCanon) AS [Cantidad Meses Atrasados],
-    SUM(c.Monto_Mensual - ISNULL(p.MontoAbonado, 0)) AS DEUDA
-    FROM Area_Negocios.Canon c
-
-    LEFT JOIN (
-        SELECT IdCanon, SUM(Monto_Abonado) AS MontoAbonado
-        FROM Area_Negocios.Pago_Canon
-        GROUP BY IdCanon
-    ) p ON p.IdCanon = c.IdCanon
-
-    WHERE  c.Fecha_Vencimiento < GETDATE()
-    AND (p.MontoAbonado IS NULL OR p.MontoAbonado < c.Monto_Mensual)
-    GROUP BY c.IdConcesion 
-)
-
-SELECT e.Nombre AS [Empresa Concesionaria], 
-c.IdConcesion  AS [Id Concesión],
-m.[Cantidad Meses Atrasados], 
-m.DEUDA AS [Deuda Total]
-FROM Area_Negocios.Empresa_Concesionaria e
-JOIN Area_Negocios.Concesion c ON c.IdEmpresa = e.IdEmpresa
-JOIN MesesAtrasados m ON m.IdConcesion = c.IdConcesion
-
-END 
-GO
---REPORTE MATRIZ DE VISITAS
-CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_Reporte_VisitasAnuales 
-    @Año INT
-AS 
-BEGIN 
-    WITH VistasMensuales AS(
-        SELECT  
-        p.Nombre AS Parque,
-        e.IdEntrada AS Entradas,
-        MONTH(e.Fecha_Acceso) AS Mes
-        FROM Area_Comercial.Entrada e
-        JOIN Area_Infraestructura.Parque p ON p.IdParque = e.IdParque
-        WHERE YEAR(e.Fecha_Acceso) = @Año
-    )
-    SELECT Parque,
-    ISNULL([1], 0) AS Enero,
-    ISNULL([2], 0) AS Febrero,
-    ISNULL([3], 0) AS Marzo,
-    ISNULL([4], 0) AS Abril,
-    ISNULL([5], 0) AS Mayo,
-    ISNULL([6], 0) AS Junio,
-    ISNULL([7], 0) AS Julio,
-    ISNULL([8], 0) AS Agosto,
-    ISNULL([9], 0) AS Septiembre,
-    ISNULL([10], 0) AS Octubre,
-    ISNULL([11], 0) AS Noviembre,
-    ISNULL([12], 0) AS Diciembre
-    FROM VistasMensuales
-    PIVOT(COUNT(Entradas) FOR Mes IN ([1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12])
-    )AS pvt
-END
-GO
-
---REPORTES PARQUES Y CONSECIONES XML
-CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteParquesYConcesionesXML
-AS
-BEGIN 
-SELECT
-p.IdParque AS [@Id], 
-        p.Nombre AS [NombreParque],
-        
-        -- SUBCONSULTA CORRELACIONADA: Construye el vector anidado de concesiones
-        (
-            SELECT 
-                c.IdConcesion AS [@IdConcesion],
-                c.Fecha_Inicio AS [FechaInicio],
-                c.Fecha_Fin AS [FechaFin],
-                e.Nombre AS [Titular],
-                ta.Descripcion AS [ServicioPrestado]
-            FROM Area_Negocios.Concesion c
-            INNER JOIN Area_Negocios.Empresa_Concesionaria e ON c.IdEmpresa = e.IdEmpresa
-            LEFT JOIN Area_Negocios.Tipo_Actividad_Concesion ta ON c.IdTipoActividadConcesion = ta.IdTipoActividadConcesion
-            WHERE c.IdParque = p.IdParque -- Relación jerárquica con el parque externo
-            FOR XML PATH('Concesion'), TYPE -- Genera los nodos hijos como XML 
-        ) AS [Concesiones] -- Nombre del nodo contenedor del vector
-
-    FROM Area_Infraestructura.Parque p
-    WHERE p.Activo = 1 -- Filtro de borrado lógico 
-    FOR XML PATH('Parque'), ROOT('Parques'), TYPE; 
-    -- 'Parque' define el nodo de cada fila, 'ROOT' envuelve todo en una etiqueta contenedora.
-
-END 
-GO
-
-GO
-
-CREATE OR ALTER PROCEDURE Area_Excursiones.Sp_ReporteRankingActividades
-@NombreParque VARCHAR(80)
-AS
-BEGIN 
-    DECLARE @Parque VARCHAR(80) = @NombreParque;
-    DECLARE @IdParque INT;
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @Parque AND Activo = 1;
-
-    -- 3. Verificación: Si @IdParque es NULL, el parque no existe
-    IF @IdParque IS NULL
-    BEGIN
-        -- Lanzamos un error personalizado y detenemos el procedimiento
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos.', 1;
-        RETURN;
-    END;
-
-    WITH DemandaActividades AS(
-        SELECT 
-        v.IdParque AS Parque,
-        c.IdActividad AS Actividad, 
-        COUNT(c.IdContratacion) as Demanda
-        FROM Area_Excursiones.Contratacion_Actividad c
-        JOIN Area_Comercial.Venta v ON v.IdVenta = c.IdVenta
-        WHERE c.Activo = 1 AND v.IdParque = @IdParque
-        GROUP BY v.IdParque, c.IdActividad
-    )
-
-    SELECT P.Nombre AS [Nombre Parque], a.Nombre AS [Actividad], d.Demanda AS [Cantidad de Contrataciones], 
-    RANK() OVER (PARTITION BY d.Parque ORDER BY d.Demanda DESC) AS [Ranking]
-    FROM Area_Infraestructura.Parque p
-    JOIN DemandaActividades d ON d.Parque = p.IdParque
-    JOIN Area_Excursiones.Actividad a ON a.IdActividad = d.Actividad
-    WHERE p.IdParque = @IdParque
-
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteOperativoParque
-@NombreParque VARCHAR(80)
-AS
-BEGIN 
-    -- 1. Declaración y búsqueda del IdParque
-    DECLARE @IdParque INT;
-    
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @NombreParque AND Activo = 1;
-
-    -- 2. Verificación: Si @IdParque es NULL, el parque no existe o fue dado de baja lógica
-    IF @IdParque IS NULL
-    BEGIN
-        -- Lanzamos un error personalizado y detenemos el procedimiento
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
-        RETURN;
-    END;
-
-    -- 3. Uso de CTE para calcular métricas operativas de forma aislada
-    WITH CTE_Actividades AS (
-        SELECT IdParque, COUNT(IdActividad) AS ActividadesDisponibles
-        FROM Area_Excursiones.Actividad
-        WHERE Activo = 1 AND IdParque = @IdParque
-        GROUP BY IdParque
-    ),
-    CTE_Guardaparques AS (
-        SELECT IdParque, COUNT(IdGuardaparque) AS GuardaparquesActivos
-        FROM Area_Infraestructura.Guardaparque 
-        WHERE Activo = 1 AND IdParque = @IdParque
-        GROUP BY IdParque
-    )
-
-    -- 4. Consulta final: Cruzamos la info estática del parque con las métricas de los CTE
-    SELECT 
-        p.Nombre AS [Nombre del Parque],
-        p.Superficie AS [Superficie (Hectáreas)],
-        tp.Descripcion AS [Tipo de Parque],
-        prov.Nombre AS [Provincia],
-        r.Nombre AS [Región],
-
-        -- Usamos ISNULL para que muestre 0 en lugar de NULL si no hay registros en los CTE
-        ISNULL(ca.ActividadesDisponibles, 0) AS [Total Actividades Disponibles],
-        ISNULL(cg.GuardaparquesActivos, 0) AS [Total Guardaparques Activos]
-    FROM Area_Infraestructura.Parque p
-    INNER JOIN Area_Infraestructura.Tipo_Parque tp ON p.IdTipoParque = tp.IdTipoParque
-    
-    INNER JOIN Area_Infraestructura.Provincia prov ON p.IdProvincia = prov.IdProvincia 
-    JOIN Area_Infraestructura.Region r ON prov.IdRegion = r.IdRegion
-    LEFT JOIN CTE_Actividades ca ON ca.IdParque = p.IdParque
-    LEFT JOIN CTE_Guardaparques cg ON cg.IdParque = p.IdParque
-    WHERE p.IdParque = @IdParque;
-
-END
-
-GO
-
-CREATE OR ALTER PROCEDURE Area_Comercial.Sp_HistorialVentasParque
-@NombreParque VARCHAR(80)
-AS
-BEGIN 
-    -- Evitamos mensajes de recuento de filas para optimizar el rendimiento
-    SET NOCOUNT ON;
-
-    -- 1. Declaración y búsqueda del IdParque
-    DECLARE @IdParque INT;
-    
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @NombreParque AND Activo = 1; 
-
-    -- 2. Verificación: Si el parque no existe o está dado de baja
-    IF @IdParque IS NULL
-    BEGIN
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
-        RETURN;
-    END;
-
-    -- 3. Uso de CTE para calcular los detalles del ticket de forma agrupada
-    WITH CTE_Entradas AS (
-        SELECT 
-            dve.IdVenta,
-            SUM(dve.Cantidad) AS CantidadEntradas,
-            SUM(dve.Subtotal) AS MontoTotalEntradas 
-        FROM Area_Comercial.Detalle_Venta_Entrada dve
-        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = dve.IdVenta
-        WHERE v.IdParque = @IdParque
-        GROUP BY dve.IdVenta
-    ),
-    CTE_Actividades AS (
-        SELECT 
-            ca.IdVenta,
-            COUNT(ca.IdContratacion) AS CantidadActividades,
-            SUM(ca.Monto) AS MontoTotalActividades
-        FROM Area_Excursiones.Contratacion_Actividad ca
-        INNER JOIN Area_Comercial.Venta v ON v.IdVenta = ca.IdVenta
-        WHERE v.IdParque = @IdParque AND ca.Activo = 1
-        GROUP BY ca.IdVenta
-    )
-
-    -- 4. Consulta final: Historial de tickets cruzado con sus acumulados
-    SELECT 
-        p.Nombre AS [Nombre del Parque],
-        v.IdVenta AS [Nro de Ticket],
-        v.Fecha AS [Fecha de Venta],
-        pv.Descripcion AS [Punto de Venta],
-        fp.Descripcion AS [Forma de Pago],
-        ISNULL(ce.CantidadEntradas, 0) AS [Entradas Vendidas],
-        ISNULL(ca.CantidadActividades, 0) AS [Actividades Contratadas],
-        -- Sumamos los montos de las dos CTE para obtener el total final del ticket factura
-        (ISNULL(ce.MontoTotalEntradas, 0) + ISNULL(ca.MontoTotalActividades, 0)) AS [Total Facturado]
-    FROM Area_Comercial.Venta v
-    INNER JOIN Area_Comercial.Punto_De_Venta pv ON v.IdPuntoDeVenta = pv.IdPuntoDeVenta
-    INNER JOIN Area_Comercial.Forma_De_Pago fp ON v.IdFormaDePago = fp.IdFormaDePago
-    LEFT JOIN CTE_Entradas ce ON v.IdVenta = ce.IdVenta
-    LEFT JOIN CTE_Actividades ca ON v.IdVenta = ca.IdVenta
-    JOIN Area_Infraestructura.Parque p ON v.IdParque = p.IdParque
-    WHERE v.IdParque = @IdParque
-    ORDER BY v.Fecha DESC; -- Ordenamos para ver las ventas más recientes primero
-
-END
-GO
-
-CREATE OR ALTER PROCEDURE Area_Comercial.Sp_ReporteEstadoConcesiones
-@NombreParque VARCHAR(80)
-AS
-BEGIN 
-    SET NOCOUNT ON;
-
-    -- 1. Declaración y búsqueda del IdParque
-    DECLARE @IdParque INT;
-    
-    SELECT @IdParque = IdParque 
-    FROM Area_Infraestructura.Parque 
-    WHERE Nombre = @NombreParque AND Activo = 1;
-
-    -- 2. Verificación de existencia del parque
-    IF @IdParque IS NULL
-    BEGIN
-        ;THROW 50000, 'Error: El nombre del parque ingresado no existe en la base de datos o no se encuentra activo.', 1;
-        RETURN;
-    END;
-
-    -- 3. CTE basada en Fechas: Buscamos cuotas vencidas que NO tengan un pago asociado
-    WITH CTE_Deudas AS (
-        SELECT 
-            cn.IdConcesion,
-            SUM(cn.Monto_Mensual) AS MontoTotalAdeudado,
-            COUNT(cn.IdCanon) AS MesesAtrasados
-        FROM Area_Negocios.Canon cn
-        WHERE cn.Fecha_Vencimiento < GETDATE() 
-        AND NOT EXISTS (
-            -- Verificamos que no exista el pago para ese IdCanon específico
-            SELECT 1 
-            FROM Area_Negocios.Pago_Canon pc 
-            WHERE pc.IdCanon = cn.IdCanon
-        )
-        GROUP BY cn.IdConcesion
-    )
-
-    -- 4. Consulta final: Cruzamos las concesiones con la CTE de deudas
-    SELECT 
-        p.Nombre AS [Parque],
-        emp.Nombre AS [Empresa Concesionaria],
-        tac.Descripcion AS [Servicio / Actividad],
-        c.Fecha_Inicio AS [Fecha de Inicio Contrato],
-        c.Fecha_Fin AS [Fecha de Fin Contrato],
-        
-        -- Lógica: "Próximas a vencer" (90 días de margen)
-        CASE 
-            WHEN c.Fecha_Fin < GETDATE() THEN 'Contrato Vencido'
-            WHEN DATEDIFF(DAY, GETDATE(), c.Fecha_Fin) <= 90 THEN 'Próxima a Vencer'
-            ELSE 'Contrato Vigente'
-        END AS [Estado del Contrato],
-        
-        -- Lógica: "Atrasadas con los pagos" calculada desde la CTE
-        CASE 
-            WHEN d.MesesAtrasados > 0 THEN 'Atrasada (' + CAST(d.MesesAtrasados AS VARCHAR) + ' meses)'
-            ELSE 'Al Día'
-        END AS [Estado de Pagos],
-        
-        ISNULL(d.MontoTotalAdeudado, 0) AS [Deuda Acumulada ($)]
-
-    FROM Area_Negocios.Concesion c
-    INNER JOIN Area_Negocios.Empresa_Concesionaria emp ON c.IdEmpresa = emp.IdEmpresa
-    INNER JOIN Area_Negocios.Tipo_Actividad_Concesion tac ON c.IdTipoActividadConcesion = tac.IdTipoActividadConcesion
-    LEFT JOIN CTE_Deudas d ON c.IdConcesion = d.IdConcesion
-    JOIN Area_Infraestructura.Parque p ON c.IdParque = p.IdParque
-    WHERE c.IdParque = @IdParque
-    ORDER BY 
-        c.Fecha_Fin ASC;
-
-END
-GO
-
-CREATE OR ALTER PROCEDURE Area_Infraestructura.Sp_ReporteVisitasParque
-@IdParque INT 
-AS
-BEGIN
-    BEGIN TRY
-
-        IF NOT EXISTS(SELECT 1 FROM Area_Infraestructura.Parque WHERE IdParque = @IdParque AND Activo = 1)
-        BEGIN 
-            RAISERROR('El parque proporcionado no existe o no está disponible.',16,1)
-        END 
-
-        SELECT p.Nombre AS PARQUE,
-        YEAR(e.Fecha_Acceso) AS AÑO,
-        MONTH(e.Fecha_Acceso) AS MES,
-        DATEPART(WEEK, e.Fecha_Acceso) AS SEMANA,
-        COUNT(e.IdEntrada) AS 'TOTAL VISITAS'
-        FROM Area_Infraestructura.Parque p 
-        JOIN Area_Comercial.Entrada e ON e.IdParque = p.IdParque
-        WHERE p.IdParque = @IdParque
-        GROUP BY p.Nombre, YEAR(e.Fecha_Acceso), MONTH(e.Fecha_Acceso), DATEPART(WEEK, e.Fecha_Acceso)
-        ORDER BY AÑO, MES, SEMANA
-    END TRY
-    BEGIN CATCH 
-        -- 1. Capturamos los datos del error original
-        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        DECLARE @ErrorSeverity INT = ERROR_SEVERITY();
-        DECLARE @ErrorState INT = ERROR_STATE();
-
-        -- 2. Aseguramos que el estado sea válido para que no falle el RAISERROR
-        IF @ErrorState = 0 SET @ErrorState = 1;
-
-        -- 3. Volvemos a lanzar el mismo error exacto que saltó en el TRY
-        RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
-    END CATCH 
-END 
-GO
-
-CREATE OR ALTER PROCEDURE Area_Excursiones.Sp_ReporteHistorialTrabajoGuardaparque
-@IdGuardaparque int
-AS
-BEGIN 
-
-    SET NOCOUNT ON;
-    --El guardaparque no puede ser nulo
-    BEGIN TRY
-    IF @IdGuardaparque IS NULL
-    BEGIN
-        PRINT 'El guardaparque no puede ser nulo'
-        RAISERROR(' Guardaparque Invalido',16,1)
-    END
-
-   --Ahora toca ver si está activo el guarda
-   IF (SELECT 1 FROM Area_Infraestructura.Guardaparque WHERE IdGuardaparque = @IdGuardaparque AND Activo = 1) IS NULL
-   BEGIN
-        PRINT 'El guardaparque no puede estar inactivo'
-        RAISERROR('Guardaparque Invalido',16,1)
-   END
-    
-    OPEN SYMMETRIC KEY SymKey_DNI_SGPN DECRYPTION BY CERTIFICATE Cert_DNI_SGPN;
-
-        SELECT 
-            -- Datos personales desde la vista segura (para que el DNI salga en texto claro)
-            g.IdGuardaparque,
-            g.Nombre,
-            g.Apellido,
-            g.Dni_TextoClaro,
-            g.Fecha_Ingreso,
-            p.Nombre AS ParqueAsignado,
-            
-            -- Historial de trabajo (Ajustá estas columnas según tus tablas reales)
-            h.Fecha_Inicio,
-            h.Fecha_Fin,
-            h.Motivo_Egreso
-            
-        FROM 
-            Area_Infraestructura.Vista_Guardaparques_Seguros g
-            INNER JOIN Area_Infraestructura.Parque p ON g.IdParque = p.IdParque
-            --La estrategia: Join izquierdo
-            LEFT JOIN Area_Infraestructura.Historial_Trabajo_Guardaparque h ON g.IdGuardaparque = h.IdGuardaparque
-            
-        WHERE 
-            g.IdGuardaparque = @IdGuardaparque
-
-
-        -- Cerramos la llave criptográfica al terminar
-        CLOSE SYMMETRIC KEY SymKey_DNI_SGPN;
-    END TRY
-    BEGIN CATCH
-        RAISERROR('Error al generar reporte: Historial de Trabajo de Guardaparque', 16,1)
-        return
-    END CATCH
-END
-
-GO
-
-
--- -------------------FIN REPORTES------------------------------------------
