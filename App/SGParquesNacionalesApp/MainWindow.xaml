@@ -1,0 +1,109 @@
+<Window x:Class="SGParquesNacionalesApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sistema de Gestión de Parques Nacionales"
+        Height="520" Width="780"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundCreamBrush}"
+        FontFamily="{StaticResource PrimaryFont}"
+        Icon="/Resources/favicon.ico"
+        ResizeMode="NoResize">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Image Grid.RowSpan="2" 
+               Source="/Resources/splashscreen-no-loading.png" 
+               Stretch="UniformToFill" 
+               IsHitTestVisible="False"/>
+
+        <Grid Grid.Row="0" Margin="50,40">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,40,0,0"/>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Margin="0,30,0,0">
+
+                <Button x:Name="ReportesBtn" Click="OnReportesBtnClick"
+                        Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" Margin="0,0,16,0">
+                    <Border Background="White" CornerRadius="14"
+                            Width="200" Height="120" Padding="20">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000" Opacity="0.08"
+                                              BlurRadius="12" ShadowDepth="2"/>
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="10"
+                                    Background="#EEF4FF">
+                                <Path Data="M 4,2 L 16,2 L 16,18 L 4,18 Z M 7,6 L 13,6 M 7,9 L 13,9 M 7,12 L 11,12"
+                                      Stroke="{StaticResource AccentBlueBrush}" StrokeThickness="1.5"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Reportes"
+                                           FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextDarkBrush}"/>
+                                <TextBlock Text="Consultar información y generar reportes"
+                                           FontSize="11" Foreground="{StaticResource TextLightBrush}"
+                                           TextWrapping="Wrap" MaxWidth="100" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+                <Button x:Name="ParquesBtn" Click="OnParquesBtnClick"
+                        Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" Margin="16,0,0,0">
+                    <Border Background="White" CornerRadius="14"
+                            Width="200" Height="120" Padding="20">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000" Opacity="0.08"
+                                              BlurRadius="12" ShadowDepth="2"/>
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="10"
+                                    Background="#EEF8F2">
+                                <Canvas Width="24" Height="24">
+                                    <Ellipse Width="20" Height="16" Fill="{StaticResource PrimaryGreenBrush}"
+                                             Canvas.Left="2" Canvas.Top="0"/>
+                                    <Rectangle Width="4" Height="8" Fill="#8B6050"
+                                               Canvas.Left="10" Canvas.Top="14"/>
+                                </Canvas>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Parques"
+                                           FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextDarkBrush}"/>
+                                <TextBlock Text="Administrar parques nacionales"
+                                           FontSize="11" Foreground="{StaticResource TextLightBrush}"
+                                           TextWrapping="Wrap" MaxWidth="100" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Button>
+
+            </StackPanel>
+            <TextBlock Text="¡Bienvenido!"
+                    FontSize="28" FontWeight="Bold"
+                    Foreground="{StaticResource TextDarkBrush}" Margin="436,5,10,60" Grid.RowSpan="2"/>
+            <TextBlock Text="Seleccione una opción para comenzar"
+                           FontSize="14" Foreground="{StaticResource TextMediumBrush}"
+                           HorizontalAlignment="Left" Margin="412,20,0,21" Grid.Row="1"/>
+        </Grid>
+    </Grid>
+</Window>

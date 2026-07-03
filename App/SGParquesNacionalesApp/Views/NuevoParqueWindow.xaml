@@ -1,0 +1,140 @@
+<Window x:Class="SGParquesNacionalesApp.Views.NuevoParqueWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nuevo Parque"
+        Height="460" Width="660"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BackgroundCreamBrush}"
+        FontFamily="{StaticResource PrimaryFont}"
+        Icon="/Resources/favicon.ico">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource PrimaryGreenBrush}" Padding="20,16">
+            <StackPanel Orientation="Horizontal">
+                <Button Click="OnCancelarClick"
+                        Background="{StaticResource PrimaryGreenLightBrush}"
+                        BorderThickness="0" Cursor="Hand"
+                        Width="36" Height="36" Margin="0,0,16,0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="{StaticResource PrimaryGreenLightBrush}"
+                                    CornerRadius="8" Width="36" Height="36">
+                                <Canvas Width="20" Height="20">
+                                    <Path Data="M 13,4 L 5,10 L 13,16"
+                                          Stroke="White" StrokeThickness="2"
+                                          StrokeLineJoin="Round" StrokeEndLineCap="Round"/>
+                                </Canvas>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background"
+                                            Value="{StaticResource PrimaryGreenDarkBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <TextBlock Text="Nuevo Parque" FontSize="20" FontWeight="Bold"
+                           Foreground="White" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,20,28,20">
+
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="140"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Nombre" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox x:Name="TxtNombre" Style="{StaticResource FormTextBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tipo de parque" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox x:Name="CmbTipo" Style="{StaticResource FormComboBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Región" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox x:Name="CmbRegion" Style="{StaticResource FormComboBoxStyle}"
+                                  SelectionChanged="OnRegionSelectionChanged"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="Provincia" Style="{StaticResource FormLabelStyle}"/>
+                        <ComboBox x:Name="CmbProvincia" Style="{StaticResource FormComboBoxStyle}"
+                                  IsEnabled="False"/>
+                    </StackPanel>
+                </Grid>
+
+                <Separator Style="{StaticResource HorizontalSeparatorStyle}" Margin="0,8,0,16"/>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Superficie (en hectáreas)" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox x:Name="TxtSuperficie" Style="{StaticResource FormTextBoxStyle}"
+                                 Text="0,00" Width="200" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="240"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Tarifa para no residentes ($)" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox x:Name="TxtTarifaNoResidentes" Style="{StaticResource FormTextBoxStyle}" Text="0,00"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tarifa para residentes ($)" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox x:Name="TxtTarifaResidentes" Style="{StaticResource FormTextBoxStyle}" Text="0,00"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Descuento por feriado nacional (%)" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox x:Name="TxtDescuento" Style="{StaticResource FormTextBoxStyle}"
+                                 Text="0,00" Width="200" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" BorderBrush="{StaticResource BorderLightBrush}"
+                BorderThickness="0,1,0,0" Padding="24,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancelar" Style="{StaticResource SecondaryButtonStyle}"
+                        Click="OnCancelarClick" Margin="0,0,12,0"/>
+                <Button Content="Guardar" Style="{StaticResource PrimaryButtonStyle}"
+                        Click="OnGuardarClick"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
