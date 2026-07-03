@@ -4,10 +4,10 @@
     <Platform Name="Default" />
   </Configurations>
   <Folder Name="/1-Solucion/">
+    <File Path="1-levantar-solucion.sql" />
     <File Path="Scripts/consultas-utiles.sql" />
     <File Path="Scripts/Creacion de la BBDD/drop-database.sql" />
     <File Path="Scripts/Stored Procedures/Lógica de negocios/CrearTodosLosSPLogNegocios.sql" />
-    <File Path="Solucion/1-levantar-solucion.sql" />
   </Folder>
   <Folder Name="/2-Test-Mostrar/">
     <File Path="Test/Importacion de datos masivos/1-ImportarDatosParquesTest.sql" />
@@ -15,20 +15,32 @@
     <File Path="Test/Importacion de datos masivos/ImportarDatosVisitasPorRegionYTipoDeVisitante.sql" />
     <File Path="Test/Logica de negocios/3-PagoDeCanonesTest.sql" />
     <File Path="Test/Logica de negocios/4-VentaDeEntradasTest.sql" />
+    <File Path="Test/Logica de negocios/5-AddMonedasDeCambio.sql" />
   </Folder>
   <Folder Name="/3-Reportes/">
-    <File Path="Scripts/Stored Procedures/Reportes/Reporte_Ingresos.sql" />
-    <File Path="Scripts/Stored Procedures/Reportes/Reporte_Visitas.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/CrearTodosSPReportes.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Deudores.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_EstadoConcesiones.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_HistorialTrabajoGuardaparque.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_HistorialVentasParque.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Ingresos.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_OperativoParque.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_ParquesYConcesionesXML.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_RankingActividades.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Visitas.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_VisitasPV.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Visitas_Parque.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/TestReportes.sql" />
   </Folder>
   <Folder Name="/Scripts/">
     <File Path="Scripts/consultas-utiles.sql" />
   </Folder>
   <Folder Name="/Scripts/SPs/" />
   <Folder Name="/Scripts/SPs/ABMs/">
-    <File Path="Scripts/Stored Procedures/ABMs/Area Comercial/AreaComercialCrearTodosLosSp.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Excursiones/AreaExcursionesCrearTodosLosSp.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Infraestructura/AreaInfraCrearTodosLosSP.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Negocios/AreaNegociosCrearTodosLosSp.sql" />
+    <File Path="Scripts/Stored Procedures/ABMs/Area Comercial/Sp_CrearTodosLosSpAreaComercial.sql" />
+    <File Path="Scripts/Stored Procedures/ABMs/Area Excursiones/Sp_CrearTodosLosSpAreaExcursiones.sql" />
+    <File Path="Scripts/Stored Procedures/ABMs/Area Infraestructura/Sp_CrearTodosLosSPAreaInfraestructura.sql" />
+    <File Path="Scripts/Stored Procedures/ABMs/Area Negocios/Sp_CrearTodosLosSpAreaNegocios.sql" />
   </Folder>
   <Folder Name="/Scripts/SPs/Importacion/">
     <File Path="Scripts/Importacion de datos/Sp_ImportarDatosEmpresas.sql" />
@@ -43,5 +55,13 @@
     <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarPagoCanon.sql" />
     <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarVentaEntradas.sql" />
     <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_ValidarFeriado.sql" />
+  </Folder>
+  <Folder Name="/Scripts/SPs/Seed/">
+    <File Path="Scripts/Seed Data/Ejecutar_SeedDataAll.sql" />
+    <File Path="Scripts/Seed Data/GenerarSeedDataAll.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaComercialSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaExcursionesSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaInfraSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaNegociosSeed.sql" />
   </Folder>
 </Solution>

@@ -143,36 +143,18 @@ BEGIN
                 
                 IF @EmpresaNombre IS NOT NULL
                 BEGIN
+                    DECLARE @MontoRand DECIMAL(13,3) = 300000 + (ABS(CHECKSUM(NEWID())) % 50000)
                     EXECUTE Area_Negocios.SP_CrearConcesion 
                     @IdTipoActividadConcesion = @RandomTipoAct, 
                     @IdEmpresa = @MinId, 
                     @IdParque = @RandomParque, 
                     @Fecha_Inicio = @FechaIni, 
-                    @Fecha_Fin = @FechaFin;
+                    @Fecha_Fin = @FechaFin,
+                    @ImportePrimerCanon = @MontoRand;
                 END
 
                 SET @MinId = @MinId + 1;
             END
-
-            -- 5. Generar el Primer Canon de cada Concesión recién creada
-            DECLARE @IdVigente INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
-            
-            INSERT INTO Area_Negocios.Canon (IdConcesion, IdEstado, Monto_Mensual, Fecha_Vencimiento)
-            SELECT 
-                c.IdConcesion,
-                @IdVigente,
-                CASE 
-                    -- Rangos aleatorios según rubro
-                    WHEN tac.Descripcion LIKE '%Alojamiento%' THEN 300000 + (ABS(CHECKSUM(NEWID())) % 200000)
-                    WHEN tac.Descripcion LIKE '%Gastronomía%' THEN 150000 + (ABS(CHECKSUM(NEWID())) % 100000)
-                    ELSE 50000 + (ABS(CHECKSUM(NEWID())) % 50000)
-                END,
-                DATEADD(DAY, 7 + (ABS(CHECKSUM(NEWID())) % 24), GETDATE())
-            FROM Area_Negocios.Concesion c
-            INNER JOIN Area_Negocios.Tipo_Actividad_Concesion tac ON c.IdTipoActividadConcesion = tac.IdTipoActividadConcesion
-            WHERE NOT EXISTS (SELECT 1 FROM Area_Negocios.Canon ca WHERE ca.IdConcesion = c.IdConcesion);
-        END
-
         COMMIT TRANSACTION;
         
         IF @CrearConcesiones = 1

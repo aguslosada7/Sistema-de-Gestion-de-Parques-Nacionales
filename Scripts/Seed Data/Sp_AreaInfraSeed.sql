@@ -25,55 +25,150 @@ BEGIN
         -- ==============================================================================
         --  CREACION DE REGIONES, PROVINCIAS, TIPOS DE PARQUE Y TIPOS DE VISITANTE
         -- ==============================================================================
-
-        IF @Regiones = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region)
+        IF @Regiones = 1
         BEGIN
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Norte';
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Centro Este')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Centro')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Noreste')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Noroeste')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Patagonia Austral')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Region WHERE Nombre = 'Región Patagonia Norte')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearRegion 'Región Patagonia Norte';
+                END
         END
 
-        IF @Provincias = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia)
+        IF @Provincias = 1
         BEGIN
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Cordoba', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Rioja', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Juan', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Luis', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Mendoza', @NombreRegion = 'Región Centro';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Buenos Aires', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Entre Rios', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Fe', @NombreRegion = 'Región Centro Este';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chaco', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Corrientes', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Formosa', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Misiones', @NombreRegion = 'Región Noreste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Jujuy', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santiago Del Estero', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Salta', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tucuman', @NombreRegion = 'Región Noroeste';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Cruz', @NombreRegion = 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tierra Del Fuego', @NombreRegion = 'Región Patagonia Austral';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chubut', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Pampa', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Neuquen', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Rio Negro', @NombreRegion = 'Región Patagonia Norte';
-            EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Catamarca', @NombreRegion = 'Región Noroeste';
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Cordoba')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Cordoba', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'La Rioja')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Rioja', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'San Juan')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Juan', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'San Luis')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'San Luis', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Mendoza')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Mendoza', @NombreRegion = 'Región Centro';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Buenos Aires')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Buenos Aires', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Entre Rios')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Entre Rios', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santa Fe')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Fe', @NombreRegion = 'Región Centro Este';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Chaco')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chaco', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Corrientes')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Corrientes', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Formosa')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Formosa', @NombreRegion = 'Región Noreste';
+                END 
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Misiones')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Misiones', @NombreRegion = 'Región Noreste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Jujuy')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Jujuy', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santiago Del Estero')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santiago Del Estero', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Salta')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Salta', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Tucuman')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tucuman', @NombreRegion = 'Región Noroeste';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Santa Cruz')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Santa Cruz', @NombreRegion = 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Tierra Del Fuego')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Tierra Del Fuego', @NombreRegion = 'Región Patagonia Austral';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Chubut')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Chubut', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'La Pampa')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'La Pampa', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Neuquen')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Neuquen', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Rio Negro')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Rio Negro', @NombreRegion = 'Región Patagonia Norte';
+                END
+            IF NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Provincia WHERE Nombre = 'Catamarca')
+                BEGIN
+                    EXEC Area_Infraestructura.SP_CrearProvincia @Nombre = 'Catamarca', @NombreRegion = 'Región Noroeste';
+                END
         END
-
+        
         -- Inserción de Tipos de Parque y Tipos de Visitante
-        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  in ('Parque Nacional', 'Reserva Natural', 'Monumento Natural'))
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Parque Nacional')
         BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Parque Nacional';
+        END
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Reserva Natural')
+        BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Reserva Natural';
+        END
+        IF @TiposParque = 1 AND NOT EXISTS (SELECT 1 FROM Area_Infraestructura.Tipo_Parque where Descripcion  LIKE 'Monumento Natural')
+        BEGIN
             EXEC Area_Infraestructura.SP_CrearTipoParque 'Monumento Natural';
         END
-
-        IF @TiposVisitante = 1 AND NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion in ('Residente', 'No residente'))
+                    
+        IF NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion LIKE 'Residente')
         BEGIN
             EXEC Area_Comercial.SP_CrearTipoVisitante 'Residente';
+        END
+        IF NOT EXISTS (SELECT 1 FROM Area_Comercial.Tipo_Visitante where Descripcion LIKE 'No residente')
+        BEGIN
             EXEC Area_Comercial.SP_CrearTipoVisitante 'No residente';
         END
 
