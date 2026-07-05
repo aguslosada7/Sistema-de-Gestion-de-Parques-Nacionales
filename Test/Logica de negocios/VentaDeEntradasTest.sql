@@ -161,6 +161,7 @@ join Area_Infraestructura.Parque p on v.IdParque = p.IdParque
 join Area_Comercial.Punto_De_Venta pdv on v.IdPuntoDeVenta = pdv.IdPuntoDeVenta
 left join Area_Excursiones.Contratacion_Actividad ca on v.IdVenta = ca.IdVenta
 left join Area_Excursiones.Actividad a on ca.IdActividad = a.IdActividad
+where p.Nombre = 'Parque Nacional Increíble dos'
 
 -- Venta de entradas sin contratación de actividad
 DECLARE @FechaActual2 DATE = GETDATE();
@@ -189,6 +190,7 @@ join Area_Infraestructura.Parque p on v.IdParque = p.IdParque
 join Area_Comercial.Punto_De_Venta pdv on v.IdPuntoDeVenta = pdv.IdPuntoDeVenta
 left join Area_Excursiones.Contratacion_Actividad ca on v.IdVenta = ca.IdVenta
 left join Area_Excursiones.Actividad a on ca.IdActividad = a.IdActividad
+where p.Nombre = 'Parque Nacional Increíble uno'
 
 /*
 ====================================================================================================================

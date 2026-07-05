@@ -93,6 +93,7 @@ INNER JOIN area_negocios.estado_canon ec2 ON ca.IdEstado = ec2.IdEstadoCanon
 INNER JOIN area_infraestructura.parque p ON c.IdParque = p.IdParque
 WHERE ec.Nombre = 'Empresa Increíble' AND tac.Descripcion = 'Turismo Increíble' AND p.Nombre = 'Parque Nacional Increíble';
 
+-- /// 
 -- Ahora registramos el pago del canon vigente 
 DECLARE @EstadoVigenteN INT = (SELECT IdEstadoCanon FROM Area_Negocios.Estado_Canon WHERE Descripcion = 'Vigente');
 DECLARE @ConcesionIncreibleN INT = (SELECT distinct IdConcesion FROM Area_Negocios.Concesion WHERE IdEmpresa = (SELECT IdEmpresa FROM Area_Negocios.Empresa_Concesionaria WHERE Nombre = 'Empresa Increíble') AND IdTipoActividadConcesion = (SELECT IdTipoActividadConcesion FROM Area_Negocios.Tipo_Actividad_Concesion WHERE Descripcion = 'Turismo Increíble') AND IdParque = (SELECT IdParque FROM Area_Infraestructura.Parque WHERE Nombre = 'Parque Nacional Increíble'));
@@ -119,6 +120,8 @@ INNER JOIN area_negocios.tipo_actividad_concesion tac ON c.IdTipoActividadConces
 INNER JOIN area_negocios.estado_canon ec2 ON ca.IdEstado = ec2.IdEstadoCanon
 INNER JOIN area_infraestructura.parque p ON c.IdParque = p.IdParque
 WHERE ec.Nombre = 'Empresa Increíble' AND tac.Descripcion = 'Turismo Increíble' AND p.Nombre = 'Parque Nacional Increíble';
+
+-- //
 
 /*
 ====================================================================================================================
