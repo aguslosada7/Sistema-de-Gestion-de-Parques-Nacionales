@@ -49,7 +49,7 @@ order by r.Nombre;
 EXEC Area_Comercial.Sp_ImportarDatosVisitasPorRegionYTipoVisitante
     @RutaArchivoVisitas = 'C:\ArchivosTPBDA\visitas-residentes-y-no-residentes-por-region.csv',
     @Año = 2023,
-    @Mes = 2;
+    @Mes = 12;
 go
 
 select v.IDVenta, v.Fecha, v.Total, E.Precio AS [Subtotal], fdp.Descripcion as [Forma de Pago], 
@@ -68,3 +68,18 @@ ORDER BY NEWID();
 
 DECLARE @IdParqueR int = (select top 1 idparque from Area_Infraestructura.Parque p where exists (select 1 from Area_comercial.Venta v where v.IdParque = p.IdParque) order by NEWID());
 EXEC Area_Infraestructura.Sp_ReporteVisitasParque @IdParque = @IdParqueR;
+
+
+DECLARE @IdParqueR int = (select top 1 idparque from Area_Infraestructura.Parque p where exists (select 1 from Area_comercial.Venta v where v.IdParque = p.IdParque) order by NEWID());
+EXEC Area_Infraestructura.Sp_ReporteVisitasParque @IdParque = @IdParqueR;
+declare @nomran varchar(80) = (select top 1 nombre from Area_Infraestructura.parque where IdParque = @IdParqueR)
+
+EXEC Area_Excursiones.Sp_ReporteRankingActividades @NombreParque = @nomran
+
+EXEC Area_Infraestructura.Sp_ReporteOperativoParque @NombreParque = @nomran
+
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = @nomran
+
+EXEC Area_Comercial.Sp_ReporteEstadoConcesiones @NombreParque = @nomran
+
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = @nomran, @Moneda = 'USD'
