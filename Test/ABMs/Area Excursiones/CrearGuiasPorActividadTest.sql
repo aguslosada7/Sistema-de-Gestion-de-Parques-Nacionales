@@ -36,9 +36,9 @@ BEGIN TRAN; -- 1. Iniciamos la transacción de prueba
     SET IDENTITY_INSERT Area_Excursiones.Guia ON;
     INSERT INTO Area_Excursiones.Guia (IdGuia, DNI, IdParque, IdEspecialidad, Nombre, Apellido, Titulo)
     VALUES 
-    (999, '11111111', 999, 999, 'Guia', 'Apto', 'Titulo'),
-    (998, '22222222', 999, 999, 'Guia', 'Vencido', 'Titulo'),
-    (997, '33333333', 999, 999, 'Guia', 'SinHabilitacion', 'Titulo');
+    (999, 11111111, 999, 999, 'Guia', 'Apto', 'Titulo'),
+    (998, 22222222, 999, 999, 'Guia', 'Vencido', 'Titulo'),
+    (997, 33333333, 999, 999, 'Guia', 'SinHabilitacion', 'Titulo');
     SET IDENTITY_INSERT Area_Excursiones.Guia OFF;
 
     -- 3. Insertamos Actividades de prueba (Una ACTIVA y otra INACTIVA)
