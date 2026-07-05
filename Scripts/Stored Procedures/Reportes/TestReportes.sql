@@ -34,13 +34,13 @@ EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De
 EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De Los Payasos', @Moneda = 'USD'
 EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = 'Parque Nacional De Los Payasos', @Moneda = 'BTCUSDT'
 
-/*
-tp5 mostrar 
-aparte de la solucion el proyecto
-
-carga de los datos 
-logica de cargar actividaes, seleccion de guias, conseciones, historia de venta de entrada, 
-
-apis ver apis, como se llaman, como las hicimos 
-
-*/
+--								 PRUEBAS DE REPORTES CON CUALQUIER PARQUE
+DECLARE @IdParqueR int = (select top 1 idparque from Area_Infraestructura.Parque p where exists (select 1 from Area_comercial.Venta v where v.IdParque = p.IdParque) order by NEWID());
+EXEC Area_Infraestructura.Sp_ReporteVisitasParque @IdParque = @IdParqueR;
+declare @nomran varchar(80) = (select top 1 nombre from Area_Infraestructura.parque where IdParque = @IdParqueR)
+EXEC Area_Excursiones.Sp_ReporteRankingActividades @NombreParque = @nomran
+EXEC Area_Infraestructura.Sp_ReporteOperativoParque @NombreParque = @nomran
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = @nomran
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = @nomran, @Moneda = 'USD'
+EXEC Area_Comercial.Sp_HistorialVentasParque @NombreParque = @nomran, @Moneda = 'BTCUSDT'
+EXEC Area_Comercial.Sp_ReporteEstadoConcesiones @NombreParque = @nomran

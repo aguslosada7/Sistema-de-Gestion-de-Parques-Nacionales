@@ -4,9 +4,10 @@
         Title="Agregar Concesión"
         Height="420" Width="520"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Background="{StaticResource BackgroundCreamBrush}"
-        FontFamily="{StaticResource PrimaryFont}">
+        FontFamily="{StaticResource PrimaryFont}"
+        Icon="/Resources/favicon.ico">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -58,7 +59,7 @@
 
                 <Grid Margin="0,0,0,14">
                     <StackPanel>
-                        <TextBlock Text="Monto mensual del primer canon ($) [Opcional]" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBlock Text="Monto mensual del primer canon ($)" Style="{StaticResource FormLabelStyle}"/>
                         <TextBox x:Name="TxtMontoCanon" Style="{StaticResource FormTextBoxStyle}" Text="0,00" Width="200" HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Grid>

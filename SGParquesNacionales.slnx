@@ -3,22 +3,174 @@
     <BuildType Name="Default" />
     <Platform Name="Default" />
   </Configurations>
-  <Folder Name="/1-Solucion/">
-    <File Path="1-levantar-solucion.sql" />
+  <Folder Name="/App/" />
+  <Folder Name="/App/SGParquesNacionalesApp/">
+    <File Path="App/SGParquesNacionalesApp/App.xaml" />
+    <File Path="App/SGParquesNacionalesApp/App.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/AssemblyInfo.cs" />
+    <File Path="App/SGParquesNacionalesApp/desktop.ini" />
+    <File Path="App/SGParquesNacionalesApp/MainWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/MainWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/SGParquesNacionalesApp.csproj" />
+    <File Path="App/SGParquesNacionalesApp/SGParquesNacionalesApp.sln" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/Models/">
+    <File Path="App/SGParquesNacionalesApp/Models/Actividad.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Canon.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Concesion.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/ContratacionActividad.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/DatabaseContext.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/DescuentoParque.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/DetalleVentaEntrada.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/EmpresaConcesionaria.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Entrada.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Especialidad.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/EstadoCanon.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/FeriadoNacional.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/FormaDePago.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Guardaparque.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Guia.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Habilitacion.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/HabilitacionGuia.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/HistorialTrabajoGuardaparque.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/PagoCanon.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Parque.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/PrecioParqueTipoVisitante.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Provincia.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/PuntoDeVenta.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Region.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/TipoActividad.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/TipoActividadConcesion.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/TipoParque.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/TipoVisitante.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Tipo_Actividad_Concesion.cs" />
+    <File Path="App/SGParquesNacionalesApp/Models/Venta.cs" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/Resources/">
+    <File Path="App/SGParquesNacionalesApp/Resources/favicon.ico" />
+    <File Path="App/SGParquesNacionalesApp/Resources/Iconarchive-Essential-Buildings-Nature-Tree.512.ico" />
+    <File Path="App/SGParquesNacionalesApp/Resources/splashscreen-loading.png" />
+    <File Path="App/SGParquesNacionalesApp/Resources/splashscreen-no-loading.png" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/Themes/">
+    <File Path="App/SGParquesNacionalesApp/Themes/Colors.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Themes/Styles.xaml" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/ViewModels/">
+    <File Path="App/SGParquesNacionalesApp/ViewModels/ActividadGridViewModel.cs" />
+    <File Path="App/SGParquesNacionalesApp/ViewModels/ConcesionesGridViewModel.cs" />
+    <File Path="App/SGParquesNacionalesApp/ViewModels/GuardaParqueViewModel.cs" />
+    <File Path="App/SGParquesNacionalesApp/ViewModels/GuiaViewModel.cs" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/Views/">
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarActividadWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarActividadWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarConcesionWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarConcesionWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarEmpleadoWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/AgregarEmpleadoWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/EditarParqueWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/EditarParqueWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/NuevoParqueWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/NuevoParqueWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/ParquesWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/ParquesWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/ParqueWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/ParqueWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/ReportesWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/ReportesWindow.xaml.cs" />
+    <File Path="App/SGParquesNacionalesApp/Views/ReporteVisorWindow.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/ReporteVisorWindow.xaml.cs" />
+  </Folder>
+  <Folder Name="/App/SGParquesNacionalesApp/Views/Controls/">
+    <File Path="App/SGParquesNacionalesApp/Views/Controls/SidebarControl.xaml" />
+    <File Path="App/SGParquesNacionalesApp/Views/Controls/SidebarControl.xaml.cs" />
+  </Folder>
+  <Folder Name="/Docs/">
+    <File Path="Docs/Requisitos-del-proyecto.pdf" />
+  </Folder>
+  <Folder Name="/Docs/Cuadros/">
+    <File Path="Docs/Cuadros/Tabla_Backups_Horarios - Hoja 1.pdf" />
+    <File Path="Docs/Cuadros/Tabla_Backups_Horarios.xlsx" />
+    <File Path="Docs/Cuadros/Tabla_Roles.pdf" />
+    <File Path="Docs/Cuadros/Tabla_Roles.xlsx" />
+  </Folder>
+  <Folder Name="/Docs/Diagrama Entidad Relacion/">
+    <File Path="Docs/Diagrama Entidad Relacion/2026-05-22-DER-V1.png" />
+    <File Path="Docs/Diagrama Entidad Relacion/2026-06-22-DER-V2.jpg" />
+    <File Path="Docs/Diagrama Entidad Relacion/2026-07-03-DER-FINAL.png" />
+  </Folder>
+  <Folder Name="/Docs/Graficos/">
+    <File Path="Docs/Graficos/Reporte-Deudores.png" />
+    <File Path="Docs/Graficos/Reporte-Facturacion-Año-Mes-Dia-Quarter.png" />
+  </Folder>
+  <Folder Name="/Docs/Politica De Respaldo/">
+    <File Path="Docs/Politica De Respaldo/Politica de Backup - Com5600-G01.docx" />
+    <File Path="Docs/Politica De Respaldo/Politica de Backup - Com5600-G01.pdf" />
+  </Folder>
+  <Folder Name="/Docs/Seguridad/">
+    <File Path="Docs/Seguridad/Seguridad.pdf" />
+  </Folder>
+  <Folder Name="/Scripts/">
     <File Path="Scripts/consultas-utiles.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Creacion de la BBDD/">
+    <File Path="Scripts/Creacion de la BBDD/create-database.sql" />
     <File Path="Scripts/Creacion de la BBDD/drop-database.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Creacion de Tablas/">
+    <File Path="Scripts/Creacion de tablas/1-create-area-infraestructura.sql" />
+    <File Path="Scripts/Creacion de tablas/2-create-area-comercial.sql" />
+    <File Path="Scripts/Creacion de tablas/3-create-area-excursiones.sql" />
+    <File Path="Scripts/Creacion de tablas/4-create-area-negocios.sql" />
+    <File Path="Scripts/Creacion de tablas/5-create-area-reglas-de-negocio.sql" />
+    <File Path="Scripts/Creacion de tablas/create-all-tables.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Importacion de Datos/">
+    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosEmpresas.sql" />
+    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParques.sql" />
+    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParquesCSVTemporal.sql" />
+    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParquesXMLTemporal.sql" />
+    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosVisitasPorRegionYTipoVisitante.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Seed Data/">
+    <File Path="Scripts/Seed Data/Ejecutar_SeedDataAll.sql" />
+    <File Path="Scripts/Seed Data/GenerarSeedDataAll.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaComercialSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaExcursionesSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaInfraSeed.sql" />
+    <File Path="Scripts/Seed Data/Sp_AreaNegociosSeed.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Seguridad/">
+    <File Path="Scripts/Seguridad/CreacionDeLlavesYCertificado.sql" />
+    <File Path="Scripts/Seguridad/CreacionDeRoles.sql" />
+    <File Path="Scripts/Seguridad/EncriptarDNIGuardaparqueYGuia.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Stored Procedures/" />
+  <Folder Name="/Scripts/Stored Procedures/ABMs/" />
+  <Folder Name="/Scripts/Stored Procedures/ABMs/Area Comercial/">
+    <File Path="Scripts/Stored Procedures/ABMs/Area Comercial/CrearTodosLosSpAreaComercial.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Stored Procedures/ABMs/Area Excursiones/">
+    <File Path="Scripts/Stored Procedures/ABMs/Area Excursiones/CrearTodosLosSpAreaExcursiones.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Stored Procedures/ABMs/Area Infraestructura/">
+    <File Path="Scripts/Stored Procedures/ABMs/Area Infraestructura/CrearTodosLosSPAreaInfraestructura.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Stored Procedures/ABMs/Area Negocios/">
+    <File Path="Scripts/Stored Procedures/ABMs/Area Negocios/CrearTodosLosSpAreaNegocios.sql" />
+  </Folder>
+  <Folder Name="/Scripts/Stored Procedures/Logica de negocios/">
     <File Path="Scripts/Stored Procedures/Lógica de negocios/CrearTodosLosSPLogNegocios.sql" />
+    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sps_ActualizarCotizacion.sql" />
+    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_ObtenerFeriadosDesdeAPI.sql" />
+    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarPagoCanon.sql" />
+    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarVentaEntradas.sql" />
+    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_ValidarFeriado.sql" />
   </Folder>
-  <Folder Name="/2-Test-Mostrar/">
-    <File Path="Test/Importacion de datos masivos/1-ImportarDatosParquesTest.sql" />
-    <File Path="Test/Importacion de datos masivos/2-ImportarDatosEmpresasTest.sql" />
-    <File Path="Test/Importacion de datos masivos/ImportarDatosVisitasPorRegionYTipoDeVisitante.sql" />
-    <File Path="Test/Logica de negocios/3-PagoDeCanonesTest.sql" />
-    <File Path="Test/Logica de negocios/4-VentaDeEntradasTest.sql" />
-    <File Path="Test/Logica de negocios/5-AddMonedasDeCambio.sql" />
-  </Folder>
-  <Folder Name="/3-Reportes/">
+  <Folder Name="/Scripts/Stored Procedures/Reportes/">
     <File Path="Scripts/Stored Procedures/Reportes/CrearTodosSPReportes.sql" />
+    <File Path="Scripts/Stored Procedures/Reportes/ReportesPowerBI.sql" />
     <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Deudores.sql" />
     <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_EstadoConcesiones.sql" />
     <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_HistorialTrabajoGuardaparque.sql" />
@@ -32,36 +184,102 @@
     <File Path="Scripts/Stored Procedures/Reportes/Sp_Reporte_Visitas_Parque.sql" />
     <File Path="Scripts/Stored Procedures/Reportes/TestReportes.sql" />
   </Folder>
-  <Folder Name="/Scripts/">
-    <File Path="Scripts/consultas-utiles.sql" />
+  <Folder Name="/Scripts/Stored Procedures/Seguridad/">
+    <File Path="Scripts/Stored Procedures/Seguridad/Sp_ConsultarDatosParque-Guardaparque.sql" />
+    <File Path="Scripts/Stored Procedures/Seguridad/Sp_ConsultarGuias-GuiaJefe.sql" />
+    <File Path="Scripts/Stored Procedures/Seguridad/Sp_ConsultarMisDatos-Guia.sql" />
   </Folder>
-  <Folder Name="/Scripts/SPs/" />
-  <Folder Name="/Scripts/SPs/ABMs/">
-    <File Path="Scripts/Stored Procedures/ABMs/Area Comercial/Sp_CrearTodosLosSpAreaComercial.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Excursiones/Sp_CrearTodosLosSpAreaExcursiones.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Infraestructura/Sp_CrearTodosLosSPAreaInfraestructura.sql" />
-    <File Path="Scripts/Stored Procedures/ABMs/Area Negocios/Sp_CrearTodosLosSpAreaNegocios.sql" />
+  <Folder Name="/Scripts/Stored Procedures/Seguridad/UPSERT Guardaparque/">
+    <File Path="Scripts/Stored Procedures/Seguridad/UPSERT Guardaparque/Sp_CrearGuardaparqueEncriptado.sql" />
+    <File Path="Scripts/Stored Procedures/Seguridad/UPSERT Guardaparque/Sp_ModificarGuardaparqueEncriptado.sql" />
   </Folder>
-  <Folder Name="/Scripts/SPs/Importacion/">
-    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosEmpresas.sql" />
-    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParques.sql" />
-    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParquesCSVTemporal.sql" />
-    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosParquesXMLTemporal.sql" />
-    <File Path="Scripts/Importacion de datos/Sp_ImportarDatosVisitasPorRegionYTipoVisitante.sql" />
+  <Folder Name="/Scripts/Stored Procedures/Seguridad/UPSERT Guia/">
+    <File Path="Scripts/Stored Procedures/Seguridad/UPSERT Guia/Sp_CrearGuiaEncriptado.sql" />
+    <File Path="Scripts/Stored Procedures/Seguridad/UPSERT Guia/Sp_ModificarGuiaEncriptado.sql" />
   </Folder>
-  <Folder Name="/Scripts/SPs/LogicaDeNegocio/">
-    <File Path="Scripts/Stored Procedures/Lógica de negocios/CrearTodosLosSPLogNegocios.sql" />
-    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_ObtenerFeriadosDesdeAPI.sql" />
-    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarPagoCanon.sql" />
-    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_RegistrarVentaEntradas.sql" />
-    <File Path="Scripts/Stored Procedures/Lógica de negocios/Sp_ValidarFeriado.sql" />
+  <Folder Name="/Scripts/Vistas/">
+    <File Path="Scripts/Vistas/ViewGuardaparques.sql" />
+    <File Path="Scripts/Vistas/ViewGuia.sql" />
   </Folder>
-  <Folder Name="/Scripts/SPs/Seed/">
-    <File Path="Scripts/Seed Data/Ejecutar_SeedDataAll.sql" />
-    <File Path="Scripts/Seed Data/GenerarSeedDataAll.sql" />
-    <File Path="Scripts/Seed Data/Sp_AreaComercialSeed.sql" />
-    <File Path="Scripts/Seed Data/Sp_AreaExcursionesSeed.sql" />
-    <File Path="Scripts/Seed Data/Sp_AreaInfraSeed.sql" />
-    <File Path="Scripts/Seed Data/Sp_AreaNegociosSeed.sql" />
+  <Folder Name="/Solucion/">
+    <File Path="0-levantar-solucion.sql" />
+    <File Path="Solucion/1.Creacion_BDD.sql" />
+    <File Path="Solucion/2.Creacion_SP_abm.sql" />
+    <File Path="Solucion/3.Creacion_SP_LogNegocios.sql" />
+    <File Path="Solucion/4.CreacionDeLlavesYCertificados.sql" />
+    <File Path="Solucion/5.Encriptacion.sql" />
+    <File Path="Solucion/6.Creacion_Vistas.sql" />
+    <File Path="Solucion/7.Creacion_SP_Seguridad.sql" />
+    <File Path="Solucion/8.CreacionRoles.sql" />
+  </Folder>
+  <Folder Name="/Test/" />
+  <Folder Name="/Test/ABMs/" />
+  <Folder Name="/Test/ABMs/Area Comercial/">
+    <File Path="Test/ABMs/Area Comercial/CrearFormaDePagoTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/CrearPuntoDeVentaTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/CrearTipoVisitanteTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/EliminarFormaDePagoTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/EliminarPuntoDeVentaTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/EliminarTipoVisitanteTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/ModificarFormaDePagoTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/ModificarPuntoDeVentaTest.sql" />
+    <File Path="Test/ABMs/Area Comercial/ModificarTipoVisitanteTest.sql" />
+  </Folder>
+  <Folder Name="/Test/ABMs/Area Excursiones/">
+    <File Path="Test/ABMs/Area Excursiones/CrearActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearContratacionActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearEspecialidadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearGuiasPorActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearHabilitacionActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearHabilitacionesGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearHabilitacionTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/CrearTipoActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarActivdadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarContratacionActividad.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarEspecialidadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarGuiasPorActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarHabilitacionGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarHabilitacionPorActividad.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarHabilitacionTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/EliminarTipoActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarContratacionActividadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarEspecialidadTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarHabilitacionesGuiaTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarHabilitacionTest.sql" />
+    <File Path="Test/ABMs/Area Excursiones/ModificarTipoActividadTest.sql" />
+  </Folder>
+  <Folder Name="/Test/ABMs/Area Infraestructura/">
+    <File Path="Test/ABMs/Area Infraestructura/tests-area-infraestructura.sql" />
+  </Folder>
+  <Folder Name="/Test/ABMs/Area Negocios/">
+    <File Path="Test/ABMs/Area Negocios/tests-area-negocios.sql" />
+  </Folder>
+  <Folder Name="/Test/Importacion de Datos Masivos/">
+    <File Path="Test/Importacion de datos masivos/ImportarDatosEmpresasTest.sql" />
+    <File Path="Test/Importacion de datos masivos/ImportarDatosParquesTest.sql" />
+    <File Path="Test/Importacion de datos masivos/ImportarDatosVisitasPorRegionYTipoDeVisitante.sql" />
+  </Folder>
+  <Folder Name="/Test/Logica de Negocios/">
+    <File Path="Test/Logica de negocios/AddMonedasDeCambio.sql" />
+    <File Path="Test/Logica de negocios/FeriadosTest.sql" />
+    <File Path="Test/Logica de negocios/PagoDeCanonesTest.sql" />
+    <File Path="Test/Logica de negocios/VentaDeEntradasTest.sql" />
+  </Folder>
+  <Folder Name="/Test/Metabase/">
+    <File Path="Test/Metabase/ReporteHistorialVentaParque.sql" />
+    <File Path="Test/Metabase/ReporteVisitasAnuales.sql" />
+    <File Path="Test/Metabase/SeedDataMetabase.sql" />
+    <File Path="Test/Metabase/SeedDataMetabase2.sql" />
+  </Folder>
+  <Folder Name="/Test/Seguridad/" />
+  <Folder Name="/Test/Seguridad/Roles_Y_Permisos/">
+    <File Path="Test/Seguridad/Roles_Y_Permisos/GuardaparqueTesting.sql" />
+    <File Path="Test/Seguridad/Roles_Y_Permisos/GuiaJefeTesting.sql" />
+    <File Path="Test/Seguridad/Roles_Y_Permisos/GuiaTesting.sql" />
+    <File Path="Test/Seguridad/Roles_Y_Permisos/JefeDeConcesionesTesting.sql" />
   </Folder>
 </Solution>

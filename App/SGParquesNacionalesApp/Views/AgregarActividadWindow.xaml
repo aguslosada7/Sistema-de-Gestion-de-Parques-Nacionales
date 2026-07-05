@@ -4,9 +4,10 @@
         Title="Agregar Actividad"
         Height="460" Width="520"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Background="{StaticResource BackgroundCreamBrush}"
-        FontFamily="{StaticResource PrimaryFont}">
+        FontFamily="{StaticResource PrimaryFont}"
+        Icon="/Resources/favicon.ico">
 
     <Grid>
         <Grid.RowDefinitions>

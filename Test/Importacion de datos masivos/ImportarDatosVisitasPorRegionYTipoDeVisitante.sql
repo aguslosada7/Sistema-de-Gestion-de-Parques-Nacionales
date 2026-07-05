@@ -49,7 +49,7 @@ order by r.Nombre;
 EXEC Area_Comercial.Sp_ImportarDatosVisitasPorRegionYTipoVisitante
     @RutaArchivoVisitas = 'C:\ArchivosTPBDA\visitas-residentes-y-no-residentes-por-region.csv',
     @Año = 2023,
-    @Mes = 12;
+    @Mes = 2;
 go
 
 select v.IDVenta, v.Fecha, v.Total, E.Precio AS [Subtotal], fdp.Descripcion as [Forma de Pago], 
